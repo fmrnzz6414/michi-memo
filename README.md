@@ -8,7 +8,7 @@
 
 ## ▶ 使ってみる
 
-https://YOUR-NAME.github.io/michi-memo/
+https://fmrnzz6414.github.io/michi-memo/
 
 （スマホでは、ホーム画面に追加するとアプリのように使えます）
 
@@ -69,6 +69,6 @@ https://YOUR-NAME.github.io/michi-memo/
 
 Googleマップ・各社の乗換案内は各社の商標です。この作品は各社とは関係のない個人の作品です。
 
-## 作者
+---
 
-Fabio（Claude と一緒に制作）
+作者：fmrnzz6414 ／ ご意見・不具合報告は [Issues](../../issues) からどうぞ
