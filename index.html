@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- セキュリティ設定：外部との通信・外部ファイルの読み込みをすべて禁止しています -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2b6cb0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="みちしるべ">
+<title>みちしるべメモ</title>
+<style>
+:root{
+  --bg:#f3f5f8;--card:#fff;--text:#1d2329;--muted:#66717c;--line:#dfe4ea;
+  --accent:#2b6cb0;--accent-soft:#e6f0fa;--ok:#2b8a3e;--ok-soft:#e6f4e9;--warn:#b35c00;--warn-soft:#fff3db;
+  --danger:#d92d20;--danger-soft:#fde8e6;--radius:12px;
+  --k-ride:#1c7ed6;--k-xfer:#7048e8;--k-exit:#e8590c;--k-mark:#2f9e44;--k-goal:#c2255c;--k-note:#5c7080;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101316;--card:#1a1e22;--text:#e8ecf0;--muted:#9aa5af;--line:#2e353c;
+  --accent:#63a4ff;--accent-soft:#132a45;--ok:#69db7c;--ok-soft:#1c3322;--warn:#ffc078;--warn-soft:#3a2c10;
+  --danger:#ff6b5e;--danger-soft:#3d1d1a;
+  --k-ride:#5ca8f0;--k-xfer:#a48cf5;--k-exit:#ff8a4c;--k-mark:#69db7c;--k-goal:#f06595;--k-note:#a5b4c0}
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55;padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.wrap{max-width:760px;margin:0 auto;padding:10px 14px}
+.top{display:flex;align-items:center;gap:8px}
+h1{font-size:18px;margin:0;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.secure{font-size:12px;color:var(--muted);display:block;max-width:760px;margin:0 auto;padding:0 14px 6px}
+.icbtn{border:1px solid var(--line);background:var(--card);color:var(--text);width:40px;height:40px;border-radius:10px;font-size:18px;cursor:pointer;flex:none;display:inline-flex;align-items:center;justify-content:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:12px 0}
+.card h2{font-size:15px;margin:0 0 8px}
+.hint{color:var(--muted);font-size:13px;margin:4px 0 8px}
+.muted{color:var(--muted)}
+.lbl{font-size:12px;color:var(--muted);margin:12px 0 5px;font-weight:600}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--text);padding:9px 13px;border-radius:10px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:14px;line-height:1.3}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+@media (prefers-color-scheme:dark){.btn.primary{color:#06203d}}
+.btn.go{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:700}
+@media (prefers-color-scheme:dark){.btn.go{color:#0b2a12}}
+.btn.danger{color:var(--danger)}
+.btn.dfill{background:var(--danger);border-color:var(--danger);color:#fff;font-weight:600}
+.btn.small{padding:5px 10px;font-size:13px}
+.btn.ghost{border-color:transparent;background:none;color:var(--muted)}
+.btn.block{width:100%}
+.btn.big{padding:13px 16px;font-size:16px}
+.btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+input,select,textarea{font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}
+input[type=date],input[type=time]{min-height:42px}
+textarea{width:100%;resize:vertical}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1 1 160px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;line-height:1.3;display:inline-flex;align-items:center;gap:5px}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.chip.sm{font-size:12px;padding:3px 9px}
+.badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;white-space:nowrap;font-weight:600;line-height:1.6}
+.b-ok{background:var(--ok-soft);color:var(--ok)} .b-warn{background:var(--warn-soft);color:var(--warn)} .b-danger{background:var(--danger-soft);color:var(--danger)} .b-acc{background:var(--accent-soft);color:var(--accent)}
+.b-mute{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.k-ride{--kc:var(--k-ride)} .k-xfer{--kc:var(--k-xfer)} .k-exit{--kc:var(--k-exit)} .k-mark{--kc:var(--k-mark)} .k-goal{--kc:var(--k-goal)} .k-note{--kc:var(--k-note)}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;min-width:0}
+.field>span{font-size:12px;color:var(--muted)}
+.field>span b{color:var(--warn);font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quick{display:flex;gap:5px;flex-wrap:wrap;margin:-2px 0 8px}
+.quick button{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:8px;font-size:12px;padding:3px 8px;cursor:pointer}
+/* 行き方の一覧 */
+.trips{display:grid;gap:10px;margin-top:10px}
+.tc{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;display:flex;gap:10px;align-items:center}
+.tc .bd{flex:1;min-width:0;border:0;background:none;color:var(--text);text-align:left;padding:0;cursor:pointer}
+.tc .tt{display:block;font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.tc .mt{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:12px;color:var(--muted);margin-top:3px;align-items:center}
+.tc.today{border-color:var(--ok);box-shadow:inset 3px 0 0 var(--ok)}
+.flow{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px;font-size:15px}
+/* ステップ */
+.steps{list-style:none;margin:0;padding:0;position:relative}
+.st{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.st:last-child{border-bottom:0}
+.si{width:34px;height:34px;flex:none;border-radius:17px;background:var(--bg);border:2px solid var(--kc);display:flex;align-items:center;justify-content:center;font-size:17px}
+.st .mb{flex:1;min-width:0;border:0;background:none;color:var(--text);text-align:left;padding:0;cursor:pointer;font-size:15px}
+.st .ttl{display:block;font-weight:600;overflow-wrap:anywhere}
+.st .ttl .tm{color:var(--kc);font-variant-numeric:tabular-nums;margin-right:4px}
+.st .meta{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center;margin-top:2px;font-size:12px;color:var(--muted)}
+.mv{display:flex;flex-direction:column;gap:2px;flex:none}
+.mv button{border:1px solid var(--line);background:var(--card);color:var(--muted);width:30px;height:24px;border-radius:6px;cursor:pointer;font-size:11px;padding:0}
+.mv button:disabled{opacity:.3}
+.issues{list-style:none;margin:0;padding:0}
+.issues li{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.issues li:last-child{border-bottom:0}
+.issues .go2{margin-left:auto;flex:none}
+.card.warn{border-color:var(--warn)}
+.card.good{border-color:var(--ok)}
+/* 写真 */
+.phs{display:flex;flex-wrap:wrap;gap:8px}
+.ph{position:relative}
+.th{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block;background:var(--bg)}
+span.th{display:flex;align-items:center;justify-content:center;font-size:24px}
+.ph .x{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:13px;border:0;background:var(--text);color:var(--bg);font-size:14px;cursor:pointer;line-height:26px;padding:0}
+.phadd{width:96px;height:96px;border:2px dashed var(--line);border-radius:8px;background:none;color:var(--muted);font-size:12px;line-height:1.3;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.phadd .i{font-size:24px;margin-bottom:2px}
+.thbtn{border:0;padding:0;background:none;cursor:pointer}
+.posbox{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)}
+.posok{color:var(--ok);font-weight:600}
+/* 当日モード */
+.gtop{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0 2px}
+.prog i{display:block;height:100%;background:var(--ok)}
+.gcur{border:2px solid var(--kc);border-radius:14px;padding:14px;margin-top:10px;background:var(--card)}
+.gk{color:var(--kc);font-weight:700;font-size:14px}
+.gt{font-size:22px;font-weight:800;line-height:1.35;margin:2px 0 8px;overflow-wrap:anywhere}
+.gt .tm{color:var(--kc);margin-right:6px;font-variant-numeric:tabular-nums}
+.gf{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:16px}
+.gf dt{color:var(--muted);font-size:13px;padding-top:2px;white-space:nowrap}
+.gf dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.gn{white-space:pre-wrap;margin:10px 0 0;background:var(--bg);border-radius:8px;padding:8px 10px;font-size:15px}
+.gph{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.gph .th{width:150px;height:150px}
+.gnav{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px;border-radius:12px;background:var(--accent-soft)}
+.arrow{width:58px;height:58px;flex:none;border-radius:29px;background:var(--card);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--accent);transition:transform .4s}
+.gnav .d{font-size:24px;font-weight:800;line-height:1.2}
+.gnav .s{font-size:12px;color:var(--muted)}
+.gctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.gctl .btn{padding:14px 10px;font-size:16px}
+.gmini{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.gclock{font-size:13px;color:var(--muted)}
+.gclock b{color:var(--text)}
+.st.cur{background:var(--accent-soft);border-radius:10px;padding-left:8px}
+.st.past .ttl{color:var(--muted);font-weight:400}
+.gpsline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+.dot{width:10px;height:10px;border-radius:5px;background:var(--muted);display:inline-block;flex:none}
+.dot.on{background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+.dot.bad{background:var(--danger)}
+/* お知らせ（大きな表示） */
+#alert{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+#alert .al{background:var(--card);color:var(--text);border-radius:18px;padding:18px;width:min(560px,100%);border-top:8px solid var(--kc);max-height:90vh;overflow:auto;margin-bottom:env(safe-area-inset-bottom)}
+#alert .alh{font-size:14px;font-weight:700;color:var(--kc)}
+#alert .alt{font-size:24px;font-weight:800;line-height:1.35;margin:4px 0 8px;overflow-wrap:anywhere}
+#alert .btn{padding:14px;font-size:17px;flex:1}
+/* ポケットモード */
+#pocket{position:fixed;inset:0;z-index:50;background:#000;color:#555;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;touch-action:none;user-select:none;-webkit-user-select:none}
+#pocket .pd{font-size:28px;font-weight:700;color:#777;margin-bottom:14px}
+#pocket .ph2{font-size:13px;line-height:1.7}
+#pocket .ring{width:70px;height:70px;border-radius:35px;border:3px solid #333;margin:22px auto 0;transition:border-color .2s}
+#pocket.hold .ring{border-color:#999}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);padding:18px;width:min(600px,94vw);max-height:90vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h3{margin:0 0 10px;font-size:17px}
+dialog.viewer{width:min(900px,98vw);padding:10px}
+dialog.viewer .vimg{width:100%;height:auto;display:block;border-radius:6px;background:#fff}
+.dlgbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.dlgbtns .left{margin-right:auto}
+.wzq{font-size:19px;font-weight:700;margin:4px 0 4px}
+.wzstep{font-size:12px;color:var(--muted)}
+.prev{list-style:none;padding:0;margin:8px 0}
+.prev li{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+details.help{margin-top:8px;font-size:13px;color:var(--muted)}
+details.help summary{cursor:pointer;color:var(--accent)}
+details.help li{margin:4px 0}
+.notice{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13px;margin:8px 0}
+.okbox{background:var(--ok-soft);color:var(--ok);border-radius:10px;padding:10px 12px;font-size:13px;margin:8px 0}
+.promo{border-style:dashed}
+.promo h2{color:var(--accent)}
+.sw{display:flex;align-items:center;gap:10px;cursor:pointer;padding:4px 0}
+.sw input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.empty{text-align:center;padding:22px 10px}
+.empty p{color:var(--muted)}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:16px 8px 8px}
+footer a{color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:70;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.busy{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:80;display:flex;align-items:center;justify-content:center}
+.busy div{background:var(--card);color:var(--text);padding:14px 18px;border-radius:12px}
+pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;max-height:180px;overflow:auto}
+@media (max-width:520px){ .gt{font-size:20px} .grid2{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top" id="hdr"></div>
+  <span class="secure">🔒 外部通信なし・データはこの端末だけに保存</span>
+</header>
+<main class="wrap" id="app"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="pocket" hidden></div>
+<div id="alert" hidden role="alertdialog" aria-modal="true"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ===== 設定（公開時に書き換えてください） ===== */
+const PROMO = { url: '', label: '高機能版はこちら' };   // 例: BOOTHの商品ページURL。空なら表示しません
+const VERSION = '1.0.0';
+
+const APP = 'michi-memo';
+const STORE_KEY = 'michi-memo:v1';   // 行き方・設定（localStorage）
+const DB_NAME = 'michi-memo';        // 写真（IndexedDB）
+
+/* ===== ステップの種類と「迷いどころ」 =====
+   fields: [キー, 見出し, 入力例]
+   need:   [キー, 空のときの注意]（_pos は位置） */
+const KINDS = [
+  {id:'ride', icon:'🚃', name:'電車・バスに乗る', short:'乗る',
+    fields:[['place','乗る駅・バス停','例：あおば駅'],['line','路線・行き先','例：ひかり線（みなと行き）'],['plat','番線・のりば','例：2番線'],['car','乗る位置','例：4号車・階段の近く'],['off','降りる駅・バス停','例：さくら台駅']],
+    need:[['plat','番線・のりばが空です（ホームで迷いやすい所）'],['off','降りる駅・バス停が空です']], tm:'出発時刻'},
+  {id:'xfer', icon:'🔁', name:'乗り換え', short:'乗換',
+    fields:[['place','乗り換える駅','例：中央駅'],['gate','乗換の改札・通路','例：南口の乗換改札 → 地下通路'],['line','次の路線・行き先','例：そよかぜ線（うみべ行き）'],['plat','次の番線・のりば','例：5番線'],['car','乗る位置','例：前から2両目']],
+    need:[['gate','乗換の改札・通路が空です（大きな駅で迷いやすい所）'],['plat','次の番線・のりばが空です']], tm:'次の発車時刻'},
+  {id:'exit', icon:'🚪', name:'駅を出る', short:'出口',
+    fields:[['place','降りる駅','例：さくら台駅'],['exit','出口（番号・名前）','例：B2出口（エスカレーターあり）'],['dir','出て最初に向かう方向・目印','例：出て右。パン屋が見える方へ']],
+    need:[['exit','出口が空です（出口を間違えると迷いやすい）'],['dir','出て最初に向かう方向が空です（最初の一歩で迷いやすい）'],['_pos','位置がないので、出口に着いても知らせられません']], tm:'到着時刻'},
+  {id:'mark', icon:'🚩', name:'目印・曲がり角', short:'目印',
+    fields:[['sign','目印（見えるもの）','例：青い看板のコンビニ'],['turn','どうする','例：左へ曲がる']],
+    need:[['sign','目印が空です'],['turn','どうするか（右・左など）が空です'],['_pos','位置がないので、近づいても知らせられません']], tm:'時刻'},
+  {id:'goal', icon:'🏁', name:'到着', short:'到着',
+    fields:[['place','行き先','例：ギャラリーそら'],['entr','入口','例：1階はカフェ。右側の細い階段から'],['floor','何階・受付・部屋','例：2階の受付で名前を言う']],
+    need:[['entr','入口が空です（建物の前で迷いやすい所）'],['_pos','位置がないので、着いても知らせられません']], tm:'着きたい時刻'},
+  {id:'note', icon:'📝', name:'メモ', short:'メモ', fields:[], need:[], tm:'時刻'},
+];
+const KIND = Object.fromEntries(KINDS.map(k=>[k.id,k]));
+const FKEYS = [...new Set(KINDS.flatMap(k=>k.fields.map(f=>f[0])))];
+const TURNS = ['右へ曲がる','左へ曲がる','まっすぐ進む','横断歩道を渡る','階段・エスカレーターを上がる','地下へ下りる','角を曲がらずに進む'];
+const ALS = [['n','ふつう（80m手前）'],['e','早め（150m手前）'],['l','直前（40m手前）'],['off','知らせない']];
+const RADII = {n:{near:80, arrive:25}, e:{near:150, arrive:35}, l:{near:40, arrive:20}};
+const WD = '日月火水木金土';
+
+/* ===== 小道具 ===== */
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>ymd(new Date());
+const isYmd=v=>typeof v==='string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const isHm=v=>typeof v==='string' && /^\d{2}:\d{2}$/.test(v);
+function toDate(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function addDays(s,n){ const d=toDate(s); d.setDate(d.getDate()+n); return ymd(d); }
+function md(s){ const d=toDate(s); return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`; }
+const toMin=hm=>{ const [a,b]=hm.split(':').map(Number); return a*60+b; };
+const fromMin=m=>{ m=Math.max(0,Math.min(m,23*60+59)); return `${pad(Math.floor(m/60))}:${pad(m%60)}`; };
+const str=(v,n)=>String(v==null?'':v).slice(0,n);
+const num=(v,min,max)=>{ const x=Number(v); return Number.isFinite(x)&&x>=min&&x<=max ? x : null; };
+function uid(){ return Date.now().toString(36).slice(-6)+Math.random().toString(36).slice(2,7); }
+function h(tag, attrs, ...kids){
+  const el=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{})){
+    if(v==null || v===false) continue;
+    if(k==='class') el.className=v;
+    else if(k==='style') el.style.cssText=v;
+    else if(k==='value') el.value=v;
+    else if(k==='checked') el.checked=!!v;
+    else if(k==='selected') el.selected=!!v;
+    else if(k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v===true?'':v);
+  }
+  for(const k of kids.flat(Infinity)){ if(k==null || k===false) continue; el.append(k instanceof Node ? k : document.createTextNode(String(k))); }
+  return el;
+}
+// null を除いて追加する（append に null を渡すと「null」と表示されるため）
+function add(el, ...kids){ el.append(...kids.flat(Infinity).filter(k=>k!=null && k!==false)); return el; }
+// null を除いて入れ替える（replaceChildren に null を渡すと「null」と表示されるため）
+function put(el, ...kids){ el.replaceChildren(...kids.flat(Infinity).filter(k=>k!=null && k!==false)); return el; }
+let toastTimer;
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),3200); }
+let busyEl=null;
+function busy(on, msg){ if(on){ if(!busyEl){ busyEl=h('div',{class:'busy'}, h('div',{}, msg||'処理しています…')); document.body.append(busyEl); } } else if(busyEl){ busyEl.remove(); busyEl=null; } }
+function download(name, text, type){
+  const blob=new Blob([text],{type}); const a=h('a',{href:URL.createObjectURL(blob), download:name});
+  document.body.append(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500);
+}
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); toast('コピーしました'); return true; }
+  catch(e){
+    const ta=h('textarea',{style:'position:absolute;left:-9999px'}); ta.value=t; document.body.append(ta); ta.select();
+    let ok=false; try{ ok=document.execCommand('copy'); }catch(_){}
+    ta.remove(); toast(ok?'コピーしました':'コピーできませんでした。長押しで選択してコピーしてください'); return ok;
+  }
+}
+function dialog(title, ...kids){
+  const d=h('dialog',{}, title?h('h3',{},title):null, ...kids);
+  d.addEventListener('close',()=>d.remove());
+  document.body.append(d); d.showModal(); return d;
+}
+// confirm()/alert() の代わり（claude.aiのアーティファクトでも動くように、ページ内のダイアログで聞く）
+function ask(msg, ok, opt){
+  opt=opt||{};
+  return new Promise(res=>{
+    let done=false; const fin=v=>{ if(done) return; done=true; res(v); d.close(); };
+    const d=dialog(opt.title||'', h('p',{style:'white-space:pre-wrap;margin:0'}, msg),
+      h('div',{class:'dlgbtns'},
+        opt.noCancel ? null : h('button',{class:'btn', onclick:()=>fin(false)}, opt.cancel||'キャンセル'),
+        h('button',{class:'btn '+(opt.danger?'dfill':'primary'), onclick:()=>fin(true)}, ok||'OK')));
+    d.addEventListener('close',()=>{ if(!done){ done=true; res(false); } });
+  });
+}
+const info=(msg,title)=>ask(msg,'OK',{noCancel:true, title});
+function chip(label, pressed, onclick, cls){
+  return h('button',{type:'button', class:'chip'+(cls?' '+cls:''), 'aria-pressed':pressed==null?null:String(!!pressed), onclick}, label);
+}
+const safeName=s=>String(s).replace(/[\\/:*?"<>|#&'%]/g,'_').replace(/\s+/g,' ').trim().slice(0,40)||'みちしるべ';
+
+/* ===== 位置の計算 ===== */
+const R_EARTH=6371000, rad=x=>x*Math.PI/180;
+function dist(a,b){
+  const dLat=rad(b.lat-a.lat), dLng=rad(b.lng-a.lng);
+  const x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2;
+  return 2*R_EARTH*Math.asin(Math.min(1,Math.sqrt(x)));
+}
+function bearing(a,b){
+  const y=Math.sin(rad(b.lng-a.lng))*Math.cos(rad(b.lat));
+  const x=Math.cos(rad(a.lat))*Math.sin(rad(b.lat))-Math.sin(rad(a.lat))*Math.cos(rad(b.lat))*Math.cos(rad(b.lng-a.lng));
+  return (Math.atan2(y,x)*180/Math.PI+360)%360;
+}
+const DIR8=['北','北東','東','南東','南','南西','西','北西'];
+const dir8=b=>DIR8[Math.round(b/45)%8];
+const fmtDist=d=>d>=1000?`${(d/1000).toFixed(1)}km`:`${Math.round(d/5)*5}m`;
+// Googleマップのリンク・長押しで出る数字・度分秒から緯度経度を読む
+function parseLatLng(text){
+  const t=String(text||'').trim(); if(!t) return null;
+  let m=t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || t.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/)
+    || t.match(/[?&](?:q|query|ll|destination|center|sll)=(-?\d+\.\d+)(?:,|%2C)\s*\+?(-?\d+\.\d+)/i)
+    || t.match(/(-?\d{1,2}\.\d{3,})\s*[,，、\s]\s*(-?\d{1,3}\.\d{3,})/);
+  let lat, lng;
+  if(m){ lat=+m[1]; lng=+m[2]; }
+  else {
+    const d=t.match(/(\d{1,2})°\s*(\d{1,2})['′]\s*([\d.]+)["″]?\s*([NS北南])[\s,]*(\d{1,3})°\s*(\d{1,2})['′]\s*([\d.]+)["″]?\s*([EW東西])/i);
+    if(!d) return null;
+    lat=(+d[1])+(+d[2])/60+(+d[3])/3600; if(/[S南]/i.test(d[4])) lat=-lat;
+    lng=(+d[5])+(+d[6])/60+(+d[7])/3600; if(/[W西]/i.test(d[8])) lng=-lng;
+  }
+  if(!(Math.abs(lat)<=90 && Math.abs(lng)<=180) || (lat===0&&lng===0)) return null;
+  return {lat:Math.round(lat*1e6)/1e6, lng:Math.round(lng*1e6)/1e6};
+}
+const hasPos=s=>s && Number.isFinite(s.lat) && Number.isFinite(s.lng);
+const mapUrl=s=>`https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`;
+const walkUrl=s=>`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=walking`;
+
+/* ===== 保存 ===== */
+function freshState(){
+  return {version:1, trips:[], tomb:{}, prog:{},
+    settings:{device:'', sound:true, vibe:true, speak:true, lead:2, wake:true}};
+}
+function cleanStep(s){
+  if(!s || typeof s!=='object' || !KIND[s.kind]) return null;
+  const f={}; const src=s.f&&typeof s.f==='object'?s.f:{};
+  for(const k of FKEYS){ const v=str(src[k],120).trim(); if(v) f[k]=v; }
+  const lat=num(s.lat,-90,90), lng=num(s.lng,-180,180);
+  const pos=lat!=null && lng!=null && !(lat===0&&lng===0);
+  return {id:str(s.id,40)||uid(), kind:s.kind, t:str(s.t,80).trim(), time:isHm(s.time)?s.time:'', f, note:str(s.note,1000),
+    lat:pos?lat:null, lng:pos?lng:null, al:['n','e','l','off'].includes(s.al)?s.al:'n',
+    photos:Array.isArray(s.photos)?s.photos.map(x=>str(x,40)).filter(Boolean).slice(0,3):[], phn:num(s.phn,0,3)||0, pho:str(s.pho,30)};
+}
+function cleanTrip(t){
+  if(!t || typeof t!=='object') return null;
+  return {id:str(t.id,40)||uid(), title:str(t.title,80).trim()||'行き方', date:isYmd(t.date)?t.date:'', dest:str(t.dest,80).trim(), memo:str(t.memo,2000),
+    steps:Array.isArray(t.steps)?t.steps.slice(0,60).map(cleanStep).filter(Boolean):[],
+    from:str(t.from,30), upd:num(t.upd,0,9e15)||Date.now(), crt:num(t.crt,0,9e15)||Date.now()};
+}
+function cleanTomb(t){ const out={}; if(t && typeof t==='object') for(const [k,v] of Object.entries(t).slice(0,3000)){ const n=num(v,0,9e15); if(n) out[str(k,40)]=n; } return out; }
+function cleanProg(p){
+  const out={};
+  if(p && typeof p==='object') for(const [k,v] of Object.entries(p).slice(0,500)){
+    if(!v || typeof v!=='object') continue;
+    const arr=a=>Array.isArray(a)?a.map(x=>str(x,40)).slice(0,60):[];
+    out[str(k,40)]={cur:num(v.cur,0,60)||0, hit:arr(v.hit), near:arr(v.near), tal:arr(v.tal), day:isYmd(v.day)?v.day:''};
+  }
+  return out;
+}
+function sanitize(s){
+  if(!s || typeof s!=='object' || !Array.isArray(s.trips)) return null;
+  const st=s.settings||{};
+  return {version:1, trips:s.trips.slice(0,500).map(cleanTrip).filter(Boolean), tomb:cleanTomb(s.tomb), prog:cleanProg(s.prog),
+    settings:{device:str(st.device,30), sound:st.sound!==false, vibe:st.vibe!==false, speak:st.speak!==false,
+      lead:[1,2,3,5].includes(st.lead)?st.lead:2, wake:st.wake!==false}};
+}
+function load(){
+  try{ const raw=localStorage.getItem(STORE_KEY); if(raw){ const s=sanitize(JSON.parse(raw)); if(s) return s; } }catch(e){}
+  return freshState();
+}
+function save(){
+  const lim=Date.now()-60*86400000;
+  for(const k of Object.keys(state.tomb)) if(state.tomb[k]<lim) delete state.tomb[k];
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  catch(e){ toast('保存できませんでした。ブラウザの設定（プライベートモード等）を確認してください'); }
+}
+let state=load();
+const view={page:'home', trip:null};
+const tripById=id=>state.trips.find(t=>t.id===id);
+const touch=t=>{ t.upd=Date.now(); save(); };
+
+/* ===== 写真（IndexedDB。表示は data: URL＝CSPで blob: を使わない） ===== */
+let dbp=null;
+function openDb(){
+  if(!dbp) dbp=new Promise((res,rej)=>{
+    if(!('indexedDB' in window)){ rej(new Error('no idb')); return; }
+    const r=indexedDB.open(DB_NAME,1);
+    r.onupgradeneeded=()=>{ if(!r.result.objectStoreNames.contains('photos')) r.result.createObjectStore('photos',{keyPath:'id'}); };
+    r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
+  });
+  return dbp;
+}
+async function idb(mode, fn){
+  const d=await openDb();
+  return new Promise((res,rej)=>{
+    const tx=d.transaction('photos',mode); const rq=fn(tx.objectStore('photos')); let out;
+    if(rq) rq.onsuccess=()=>{ out=rq.result; };
+    tx.oncomplete=()=>res(out); tx.onerror=()=>rej(tx.error); tx.onabort=()=>rej(tx.error);
+  });
+}
+const freshPhotos=new Set();
+const photoPut=p=>{ freshPhotos.add(p.id); return idb('readwrite',s=>s.put(p)); };
+const photoGet=id=>idb('readonly',s=>s.get(id));
+const photoDel=id=>idb('readwrite',s=>s.delete(id));
+const photoKeys=()=>idb('readonly',s=>s.getAllKeys());
+const photoClear=()=>idb('readwrite',s=>s.clear());
+const thumbCache=new Map();
+function blobToDataUrl(b){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(r.error); r.readAsDataURL(b); }); }
+async function dataUrlToBlob(u){ const m=/^data:([^;,]+);base64,(.*)$/.exec(u); if(!m) throw new Error('bad'); const b=atob(m[2]); const a=new Uint8Array(b.length); for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return new Blob([a],{type:m[1]}); }
+function loadImg(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error('img')); i.src=src; }); }
+async function toBitmap(file){
+  if(window.createImageBitmap){
+    try{ return await createImageBitmap(file,{imageOrientation:'from-image'}); }catch(e){}
+    try{ return await createImageBitmap(file); }catch(e){}
+  }
+  return loadImg(await blobToDataUrl(file));
+}
+function drawScaled(src, max){
+  const w0=src.width, h0=src.height; const s=Math.min(1, max/Math.max(w0,h0));
+  const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w0*s)); c.height=Math.max(1,Math.round(h0*s));
+  const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(src,0,0,c.width,c.height);
+  return c;
+}
+const canvasBlob=(c,q)=>new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',q));
+async function makePhoto(src){
+  const full=drawScaled(src,1600), th=drawScaled(src,420);
+  return {id:uid(), full:await canvasBlob(full,0.82), thumb:th.toDataURL('image/jpeg',0.72), crt:Date.now()};
+}
+async function processImage(file){
+  if(file.size>40*1024*1024) throw new Error('big');
+  const bmp=await toBitmap(file);
+  try{ return await makePhoto(bmp); } finally { if(bmp.close) bmp.close(); }
+}
+function thumbEl(id, cls){
+  const img=h('img',{class:'th'+(cls?' '+cls:''), alt:'', loading:'lazy'});
+  const c=thumbCache.get(id);
+  if(c) img.src=c;
+  else photoGet(id).then(p=>{ if(p){ thumbCache.set(id,p.thumb); img.src=p.thumb; } else img.replaceWith(h('span',{class:'th'},'📷')); }).catch(()=>img.replaceWith(h('span',{class:'th'},'📷')));
+  return img;
+}
+async function openViewer(ids, start){
+  let i=start||0;
+  const img=h('img',{class:'vimg', alt:'写真'});
+  const cnt=h('span',{class:'muted'});
+  const show=async()=>{ cnt.textContent=ids.length>1?`${i+1} / ${ids.length}`:''; try{ const p=await photoGet(ids[i]); img.src=p?await blobToDataUrl(p.full):''; }catch(e){ toast('写真を開けませんでした'); } };
+  const d=h('dialog',{class:'viewer'}, img,
+    h('div',{class:'dlgbtns', style:'margin-top:8px'},
+      ids.length>1?h('button',{class:'btn small left', onclick:()=>{ i=(i-1+ids.length)%ids.length; show(); }},'← 前'):null,
+      ids.length>1?h('button',{class:'btn small', onclick:()=>{ i=(i+1)%ids.length; show(); }},'次 →'):null,
+      cnt, h('button',{class:'btn small primary', onclick:()=>d.close()},'閉じる')));
+  d.addEventListener('close',()=>d.remove());
+  document.body.append(d); d.showModal(); show();
+}
+
+/* ===== ステップの文章 ===== */
+function stepTitle(s){
+  if(s.t) return s.t;
+  const f=s.f;
+  switch(s.kind){
+    case 'ride': return `${f.place||'駅・バス停'}から ${f.line||'乗る'}`;
+    case 'xfer': return `${f.place||'駅'}で乗り換え`;
+    case 'exit': return `${f.place||'駅'}${f.exit?' '+f.exit:''}から出る`;
+    case 'mark': return `${f.sign||'目印'}${f.turn?'：'+f.turn:''}`;
+    case 'goal': return `${f.place||'目的地'}に到着`;
+    default: return (s.note.split('\n')[0]||'メモ').slice(0,40);
+  }
+}
+// タイトル以外に見せる項目 [見出し, 値]
+function stepDetails(s){
+  const k=KIND[s.kind], f=s.f, out=[];
+  const inTitle = s.t ? [] : ({ride:['place','line'], xfer:['place'], exit:['place','exit'], mark:['sign','turn'], goal:['place']}[s.kind]||[]);
+  for(const [key,label] of k.fields){ if(f[key] && !inTitle.includes(key)) out.push([label.replace(/（.*）/,''), f[key]]); }
+  return out;
+}
+function stepSub(s){ return stepDetails(s).map(([l,v])=>l.startsWith('降りる')?`→ ${v}で降りる`:v).join(' ・ '); }
+function stepSpeech(s){
+  const parts=[stepTitle(s)];
+  for(const [l,v] of stepDetails(s)) parts.push(`${l}、${v}`);
+  if(s.note) parts.push(s.note.replace(/\n+/g,'。'));
+  return parts.join('。');
+}
+function stepIssues(s){
+  const out=[];
+  for(const [key,msg] of KIND[s.kind].need){
+    if(key==='_pos'){ if(!hasPos(s) && s.al!=='off') out.push(msg); }
+    else if(!s.f[key]) out.push(msg);
+  }
+  return out;
+}
+function tripIssues(t){
+  const out=[];
+  t.steps.forEach(s=>stepIssues(s).forEach(m=>out.push({s, m})));
+  const has=k=>t.steps.some(s=>s.kind===k);
+  if(has('ride') && !has('exit')) out.push({s:null, m:'電車・バスを降りた後の「駅を出る」がありません。出口と、出て最初に向かう方向を入れておくと安心です', add:'exit'});
+  if(t.steps.length && !has('goal')) out.push({s:null, m:'「到着」がありません。建物の入口や何階かを入れておくと、着いてから迷いません', add:'goal'});
+  if(t.steps.length && !t.steps.some(hasPos)) out.push({s:null, m:'位置が入ったステップがないため、現在地で知らせる機能が使えません。出口・目印・到着に位置を入れてください'});
+  return out;
+}
+const timedSteps=t=>t.steps.filter(s=>s.time);
+
+/* ===== 画面の骨組み ===== */
+const $app=document.getElementById('app'), $hdr=document.getElementById('hdr');
+function go(page, trip){
+  if(view.page==='guide' && page!=='guide') stopGuide();
+  view.page=page; if(trip!==undefined) view.trip=trip;
+  render(); window.scrollTo(0,0);
+}
+function renderHeader(){
+  const t=view.trip?tripById(view.trip):null;
+  const back = view.page==='home' ? null : h('button',{class:'icbtn', 'aria-label':'もどる', onclick:()=>go(view.page==='guide'&&t?'trip':'home')},'←');
+  const title = view.page==='trip'&&t ? t.title : view.page==='guide'&&t ? `🧭 ${t.title}` : view.page==='set' ? '⚙️ 設定' : '🧭 みちしるべメモ';
+  put($hdr, back, h('h1',{}, title), view.page==='guide' ? null : h('button',{class:'icbtn', 'aria-label':'設定', onclick:()=>go('set')},'⚙️'));
+}
+function render(){
+  if((view.page==='trip'||view.page==='guide') && !tripById(view.trip)) view.page='home';
+  renderHeader();
+  const body = view.page==='trip'?renderTrip() : view.page==='guide'?renderGuide() : view.page==='set'?renderSettings() : renderHome();
+  put($app, body, view.page==='guide'?null:renderFooter());
+}
+function renderFooter(){
+  const f=h('footer',{}, `みちしるべメモ v${VERSION}　外部通信なし・データはこの端末のみ`, h('br'), 'Googleマップ・各社の乗換案内は各社の商標です。この作品は各社とは関係のない個人の作品です。');
+  if(PROMO.url && /^https:\/\//.test(PROMO.url)) add(f,h('br'), h('a',{href:PROMO.url, target:'_blank', rel:'noopener noreferrer'}, PROMO.label));
+  return f;
+}
+
+/* ----- ホーム（行き方の一覧） ----- */
+function renderHome(){
+  const f=document.createDocumentFragment();
+  const t0=today();
+  const grp=t=>!t.date?1:(t.date>=t0?0:2);
+  const list=[...state.trips].sort((a,b)=>grp(a)-grp(b) || (grp(a)===0?a.date.localeCompare(b.date):grp(a)===2?b.date.localeCompare(a.date):0) || b.upd-a.upd);
+  add(f,h('div',{class:'row', style:'margin-top:10px'},
+    h('button',{class:'btn primary big grow', onclick:newTripMenu},'＋ 新しい行き方'),
+    h('button',{class:'btn big', onclick:()=>jsonPick()},'📥 受け取ったファイル')));
+  if(!list.length){ add(f,onboarding()); return f; }
+  add(f,h('div',{class:'trips'}, list.map(tripCard)));
+  add(f,promoCard());
+  return f;
+}
+function tripCard(t){
+  const iss=tripIssues(t).length; const isToday=t.date===today();
+  return h('div',{class:'tc'+(isToday?' today':'')},
+    h('button',{class:'bd', onclick:()=>go('trip',t.id)},
+      h('span',{class:'tt'}, t.title),
+      h('span',{class:'mt'},
+        t.date ? h('span',{class:isToday?'badge b-ok':''}, isToday?'きょう':md(t.date)) : h('span',{},'日付なし'),
+        t.dest ? h('span',{}, `📍${t.dest}`) : null,
+        h('span',{}, `${t.steps.length}ステップ`),
+        iss ? h('span',{class:'badge b-warn'}, `迷いどころ ${iss}`) : (t.steps.length?h('span',{class:'badge b-ok'},'準備OK'):null),
+        t.from ? h('span',{}, `${t.from}から`) : null),
+      h('span',{class:'flow','aria-hidden':'true'}, t.steps.slice(0,14).map(s=>KIND[s.kind].icon).join('›'))),
+    t.steps.length ? h('button',{class:'btn go', onclick:()=>startGuide(t)},'▶ 出発') : null);
+}
+function onboarding(){
+  return h('section',{class:'card'},
+    h('h2',{},'はじめに'),
+    h('p',{style:'margin:0 0 8px'},'乗換案内や地図で調べた行き方に、「何番線」「どの出口」「出て最初にどっち」「この看板を左」のような自分用の目印を足して、1枚の道順カードにまとめます。'),
+    h('ol',{style:'padding-left:20px;margin:6px 0 12px'},
+      h('li',{},'「＋ 新しい行き方」から、質問に答えるか、乗換案内の結果を貼り付けて作る'),
+      h('li',{},'迷いそうな所（出口・曲がり角・建物の入口）に、Googleマップの位置と写真を入れる'),
+      h('li',{},'当日は「▶ 出発」。近づくと振動・音・読み上げで知らせ、着いた所の案内を大きく出します')),
+    h('div',{class:'row'},
+      h('button',{class:'btn primary', onclick:newTripMenu},'＋ 新しい行き方'),
+      h('button',{class:'btn', onclick:loadSample},'サンプルで試す')));
+}
+function promoCard(){
+  return h('section',{class:'card promo'},
+    h('h2',{},'🎥 一度歩いた道を記録して送る（高機能版）'),
+    h('p',{class:'hint'},'下見のときに歩くだけで、曲がった所を自動で記録し、写真をはさんで道順カードにまとめる版を準備しています。実家の親や子どもに「駅からの道」を送るのに便利です。'),
+    PROMO.url && /^https:\/\//.test(PROMO.url) ? h('a',{class:'btn small', href:PROMO.url, target:'_blank', rel:'noopener noreferrer'}, PROMO.label) : h('span',{class:'badge b-mute'},'準備中'));
+}
+function newTripMenu(){
+  const d=dialog('新しい行き方',
+    h('p',{class:'hint'},'作り方を選んでください。あとから自由に足したり直したりできます。'),
+    h('div',{style:'display:grid;gap:8px'},
+      h('button',{class:'btn big', style:'justify-content:flex-start', onclick:()=>{ d.close(); openWizard(null); }},'💬 質問に答えて作る（おすすめ）'),
+      h('button',{class:'btn big', style:'justify-content:flex-start', onclick:()=>{ d.close(); const t=createTrip(); openImport(t, true); }},'📋 乗換案内の結果を貼り付けて作る'),
+      h('button',{class:'btn big', style:'justify-content:flex-start', onclick:()=>{ d.close(); const t=createTrip(); go('trip',t.id); }},'✏️ 白紙から作る')),
+    h('div',{class:'dlgbtns'}, h('button',{class:'btn', onclick:()=>d.close()},'閉じる')));
+}
+function createTrip(o){
+  const t=cleanTrip({id:uid(), title:'新しい行き方', date:'', ...(o||{}), upd:Date.now(), crt:Date.now()});
+  state.trips.push(t); save(); return t;
+}
+
+/* ----- 行き方の編集 ----- */
+function renderTrip(){
+  const t=tripById(view.trip);
+  const f=document.createDocumentFragment();
+  const titleIn=h('input',{type:'text', style:'width:100%', value:t.title, maxlength:'80', 'aria-label':'行き方の名前', onchange:e=>{ t.title=e.target.value.trim()||'行き方'; touch(t); renderHeader(); }});
+  add(f,h('section',{class:'card'},
+    h('label',{class:'field'}, h('span',{},'行き方の名前'), titleIn),
+    h('div',{class:'grid2'},
+      h('label',{class:'field'}, h('span',{},'日にち（カレンダー・時刻の通知に使います）'), h('input',{type:'date', value:t.date, onchange:e=>{ t.date=isYmd(e.target.value)?e.target.value:''; touch(t); render(); }})),
+      h('label',{class:'field'}, h('span',{},'行き先'), h('input',{type:'text', value:t.dest, maxlength:'80', placeholder:'例：ギャラリーそら', onchange:e=>{ t.dest=e.target.value.trim(); touch(t); }}))),
+    t.steps.length ? h('button',{class:'btn go big block', style:'margin-top:4px', onclick:()=>startGuide(t)},'▶ 出発する（当日モード）') : null));
+  /* 迷いどころチェック */
+  const iss=tripIssues(t);
+  if(t.steps.length){
+    add(f,h('section',{class:'card '+(iss.length?'warn':'good')},
+      h('h2',{}, iss.length?`⚠️ 迷いどころチェック（${iss.length}）`:'✅ 迷いどころチェック：準備OK'),
+      iss.length ? h('ul',{class:'issues'}, iss.slice(0,12).map(x=>h('li',{},
+        h('span',{}, x.s ? KIND[x.s.kind].icon : '💡'),
+        h('span',{}, x.s ? h('b',{}, stepTitle(x.s)+'：') : null, x.m),
+        x.s ? h('button',{class:'btn small go2', onclick:()=>openStep(t,x.s)},'入れる') : x.add ? h('button',{class:'btn small go2', onclick:()=>openStep(t,newStep(x.add,t), true)},'追加') : null)))
+        : h('p',{class:'hint', style:'margin:0'},'出口・方向・目印・入口・位置がそろっています。当日は「▶ 出発する」を押してください。')));
+  }
+  /* ステップ */
+  const sec=h('section',{class:'card'}, h('h2',{}, `道順（${t.steps.length}ステップ）`));
+  if(t.steps.length) add(sec,h('ul',{class:'steps'}, t.steps.map((s,i)=>stepRow(t,s,i))));
+  else add(sec,h('p',{class:'hint'},'まだステップがありません。下のボタンから追加してください。'));
+  add(sec,h('div',{class:'row', style:'margin-top:10px'},
+    h('button',{class:'btn primary', onclick:()=>addStepMenu(t)},'＋ ステップを追加'),
+    h('button',{class:'btn', onclick:()=>openWizard(t)},'💬 質問に答えて追加'),
+    h('button',{class:'btn', onclick:()=>openImport(t)},'📋 乗換案内を貼る')));
+  add(f,sec);
+  /* メモ */
+  const memo=h('textarea',{rows:'2', maxlength:'2000', placeholder:'例：着いたら田中さんに電話（090-…）、帰りは17時ごろ', onchange:e=>{ t.memo=e.target.value; touch(t); }}); memo.value=t.memo;
+  add(f,h('section',{class:'card'}, h('label',{class:'field', style:'margin:0'}, h('span',{},'全体のメモ（当日モードの最後に出ます）'), memo)));
+  /* カレンダー・共有 */
+  add(f,h('section',{class:'card'}, h('h2',{},'📅 カレンダーと共有'),
+    h('p',{class:'hint'},'このページは画面を消すと位置を確認できません。時刻のあるステップをカレンダーに入れておくと、画面を消していても通知が届きます。'),
+    h('div',{class:'row'},
+      h('button',{class:'btn', onclick:()=>openCal(t)},'📅 カレンダーに入れる'),
+      h('button',{class:'btn', onclick:()=>openShare(t)},'🔗 家族に送る'),
+      h('button',{class:'btn', onclick:()=>dupTrip(t)},'⧉ 複製'),
+      h('button',{class:'btn', onclick:()=>reverseTrip(t)},'↩ 帰り道を作る'),
+      h('button',{class:'btn danger', onclick:async()=>{ if(!await ask(`「${t.title}」を削除します。写真も消えます。よろしいですか？`,'削除',{danger:true})) return; await removeTrip(t); go('home'); toast('削除しました'); }},'削除'))));
+  return f;
+}
+function stepRow(t,s,i){
+  const k=KIND[s.kind]; const iss=stepIssues(s).length;
+  const mv=(d)=>{ const j=i+d; if(j<0||j>=t.steps.length) return; [t.steps[i],t.steps[j]]=[t.steps[j],t.steps[i]]; touch(t); render(); };
+  return h('li',{class:'st k-'+s.kind},
+    h('span',{class:'si','aria-hidden':'true'}, k.icon),
+    h('button',{class:'mb', onclick:()=>openStep(t,s)},
+      h('span',{class:'ttl'}, s.time?h('span',{class:'tm'}, s.time):null, stepTitle(s)),
+      h('span',{class:'meta'},
+        stepSub(s) ? h('span',{}, stepSub(s)) : null,
+        hasPos(s) ? h('span',{class:'badge b-acc'}, s.al==='off'?'📍位置（知らせない）':'📍位置') : null,
+        s.photos.length ? h('span',{}, `📷${s.photos.length}`) : s.phn ? h('span',{}, `📷は${s.pho||'相手'}の端末`) : null,
+        iss ? h('span',{class:'badge b-warn'}, `⚠${iss}`) : null)),
+    h('span',{class:'mv'},
+      h('button',{'aria-label':'上へ', disabled:i===0, onclick:()=>mv(-1)},'▲'),
+      h('button',{'aria-label':'下へ', disabled:i===t.steps.length-1, onclick:()=>mv(1)},'▼')));
+}
+function newStep(kind, t){
+  const s=cleanStep({id:uid(), kind, f:{}});
+  if(t && kind==='goal' && t.dest) s.f.place=t.dest;
+  if(t && kind==='exit'){ const r=[...t.steps].reverse().find(x=>x.kind==='ride'||x.kind==='xfer'); if(r && r.f.off) s.f.place=r.f.off; }
+  return s;
+}
+function addStepMenu(t){
+  const d=dialog('どんなステップ？',
+    h('div',{style:'display:grid;gap:8px'}, KINDS.map(k=>h('button',{class:'btn big k-'+k.id, style:'justify-content:flex-start;border-left:5px solid var(--kc)', onclick:()=>{ d.close(); openStep(t,newStep(k.id,t),true); }},
+      `${k.icon} ${k.name}`))),
+    h('div',{class:'dlgbtns'}, h('button',{class:'btn', onclick:()=>d.close()},'閉じる')));
+}
+// ステップの編集（isNew のときは保存で末尾に追加）
+function openStep(t, s0, isNew){
+  const s=JSON.parse(JSON.stringify(s0)); s.f={...s0.f};
+  const addPh=[], rmPh=[];
+  const body=h('div',{});
+  const draw=()=>{
+    const k=KIND[s.kind];
+    const kindChips=h('div',{class:'chips', style:'margin-bottom:10px'}, KINDS.map(x=>chip(`${x.icon} ${x.short}`, s.kind===x.id, ()=>{ s.kind=x.id; draw(); }, 'sm')));
+    const fields=k.fields.map(([key,label,ph])=>{
+      const need=k.need.some(n=>n[0]===key);
+      const inp=h('input',{type:'text', value:s.f[key]||'', maxlength:'120', placeholder:ph, oninput:e=>{ s.f[key]=e.target.value; }});
+      const fl=h('label',{class:'field'}, h('span',{}, label, need?h('b',{},' ・迷いどころ'):null), inp);
+      if(key==='turn') return [fl, h('div',{class:'quick'}, TURNS.map(x=>h('button',{type:'button', onclick:()=>{ s.f.turn=x; inp.value=x; }}, x)))];
+      return fl;
+    });
+    const note=h('textarea',{rows:'3', maxlength:'1000', placeholder:s.kind==='note'?'例：改札の外のトイレは右奥':'例：階段を上がって左。工事中なら反対側から', oninput:e=>{ s.note=e.target.value; }}); note.value=s.note;
+    put(body, kindChips,
+      h('div',{class:'grid2'},
+        h('label',{class:'field'}, h('span',{}, k.tm+'（任意）'), h('input',{type:'time', value:s.time, oninput:e=>{ s.time=isHm(e.target.value)?e.target.value:''; }})),
+        h('label',{class:'field'}, h('span',{},'見出し（空なら自動）'), h('input',{type:'text', value:s.t, maxlength:'80', placeholder:stepTitle({...s,t:''}), oninput:e=>{ s.t=e.target.value; }}))),
+      fields,
+      h('label',{class:'field'}, h('span',{},'メモ'), note),
+      posBlock(s),
+      photoBlock(s, addPh, rmPh));
+  };
+  draw();
+  const d=dialog(isNew?`${KIND[s.kind].icon} ステップを追加`:'ステップを編集', body,
+    h('div',{class:'dlgbtns'},
+      isNew ? null : h('button',{class:'btn danger left', onclick:async()=>{
+        if(!await ask('このステップを削除しますか？','削除',{danger:true})) return;
+        t.steps=t.steps.filter(x=>x.id!==s0.id); for(const id of s0.photos){ try{ await photoDel(id); }catch(e){} }
+        touch(t); d.close(); render(); }},'削除'),
+      h('button',{class:'btn', onclick:()=>d.close()},'キャンセル'),
+      h('button',{class:'btn primary', onclick:async()=>{
+        try{ for(const p of addPh){ await photoPut(p); thumbCache.set(p.id,p.thumb); } for(const id of rmPh){ await photoDel(id); thumbCache.delete(id); } }
+        catch(e){ await info('写真を保存できませんでした。ブラウザの空き容量や設定を確認してください。'); return; }
+        if(addPh.length && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+        s.photos=[...s.photos, ...addPh.map(p=>p.id)];
+        if(s.photos.length){ s.pho=state.settings.device; s.phn=s.photos.length; } else if(rmPh.length){ s.pho=''; s.phn=0; }
+        const c=cleanStep(s); if(!c) return;
+        const i=t.steps.findIndex(x=>x.id===s0.id);
+        if(i>=0) t.steps[i]=c; else t.steps.push(c);
+        touch(t); d.close(); render();
+        if(isNew && c.kind!=='ride' && c.kind!=='xfer' && c.kind!=='note' && !hasPos(c)) toast('位置を入れると、近づいたときに知らせます');
+      }}, isNew?'追加':'保存')));
+}
+function posBlock(s){
+  const box=h('div',{class:'posbox'});
+  const draw=()=>{
+    const inp=h('input',{type:'text', class:'grow', placeholder:'Googleマップの数字やリンクを貼る', 'aria-label':'位置（緯度経度やリンク）'});
+    const setFrom=(v)=>{ const p=parseLatLng(v); if(p){ s.lat=p.lat; s.lng=p.lng; draw(); toast('位置を入れました'); } else if(/goo\.gl|maps\.app/i.test(v)) info('短いリンク（maps.app.goo.gl）は、外部と通信しないこのページでは読み取れません。\n\nGoogleマップで場所を長押しすると、上（検索欄）に「35.6812, 139.7671」のような数字が出ます。それをコピーして貼ってください。'); else toast('位置を読み取れませんでした'); };
+    inp.addEventListener('change',()=>setFrom(inp.value));
+    put(box,
+      h('div',{class:'row', style:'justify-content:space-between'}, h('strong',{style:'font-size:14px'},'📍 位置（近づいたら知らせる）'),
+        hasPos(s) ? h('span',{class:'posok'}, '✓ 入っています') : h('span',{class:'muted', style:'font-size:12px'},'未入力')),
+      hasPos(s) ? h('div',{class:'row', style:'margin-top:6px'},
+          h('span',{class:'muted', style:'font-size:13px'}, `${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}`),
+          h('a',{class:'btn small', href:mapUrl(s), target:'_blank', rel:'noopener noreferrer'},'地図で確認'),
+          h('button',{type:'button', class:'btn small ghost', onclick:()=>{ s.lat=null; s.lng=null; draw(); }},'消す')) : null,
+      h('div',{class:'row', style:'margin-top:8px'}, inp, h('button',{type:'button', class:'btn small', onclick:()=>setFrom(inp.value)},'読み取る')),
+      h('div',{class:'row', style:'margin-top:6px'},
+        h('button',{type:'button', class:'btn small', onclick:async()=>{ try{ const t=await navigator.clipboard.readText(); inp.value=t; setFrom(t); }catch(e){ toast('貼り付けを許可できませんでした。入力欄を長押しして貼ってください'); } }},'📋 コピーしたものを貼る'),
+        h('button',{type:'button', class:'btn small', onclick:()=>hereNow(p=>{ s.lat=p.lat; s.lng=p.lng; draw(); toast('今いる場所を入れました'); })},'🛰 今いる場所')),
+      h('label',{class:'field', style:'margin:8px 0 0'}, h('span',{},'近づいたら知らせる'),
+        h('select',{onchange:e=>{ s.al=e.target.value; }}, ALS.map(([v,l])=>h('option',{value:v, selected:s.al===v}, l)))),
+      h('details',{class:'help'}, h('summary',{},'位置の入れ方'),
+        h('ul',{},
+          h('li',{},'Googleマップで目印の場所を長押し → 検索欄に出る「35.6812, 139.7671」のような数字をタップしてコピー → ここに貼る'),
+          h('li',{},'パソコンのGoogleマップでは、右クリックで一番上に出る数字をクリックするとコピーできます'),
+          h('li',{},'ストリートビューやブラウザで開いたGoogleマップのURL（@35.68,139.76 を含むもの）も読み取れます'),
+          h('li',{},'下見のときや当日に「今いる場所」でも入れられます'))));
+  };
+  draw();
+  return box;
+}
+function hereNow(cb){
+  if(!navigator.geolocation){ toast('この端末では位置を取得できません'); return; }
+  busy(true,'今いる場所を調べています…');
+  navigator.geolocation.getCurrentPosition(p=>{ busy(false); cb({lat:Math.round(p.coords.latitude*1e6)/1e6, lng:Math.round(p.coords.longitude*1e6)/1e6}); if(p.coords.accuracy>60) toast(`位置の誤差が大きめです（±${Math.round(p.coords.accuracy)}m）`); },
+    e=>{ busy(false); toast(e.code===1?'位置情報の利用が許可されていません（ブラウザの設定を確認）':'位置を取得できませんでした'); },
+    {enableHighAccuracy:true, timeout:20000, maximumAge:0});
+}
+function photoBlock(s, addPh, rmPh){
+  const wrap=h('div',{style:'margin-top:10px'});
+  const box=h('div',{class:'phs'});
+  const fileIn=h('input',{type:'file', accept:'image/*', multiple:true, hidden:true, onchange:async e=>{
+    const fs=[...e.target.files]; e.target.value=''; let bad=0;
+    busy(true,'写真を小さくしています…');
+    for(const file of fs){ if(s.photos.length+addPh.length>=3){ toast('写真は1ステップ3枚までです'); break; } try{ addPh.push(await processImage(file)); }catch(err){ bad++; } }
+    busy(false); draw(); if(bad) toast(`${bad}枚は読み込めませんでした`); }});
+  const item=(img,onx)=>h('div',{class:'ph'}, img, h('button',{type:'button', class:'x', 'aria-label':'写真を外す', onclick:onx},'✕'));
+  const draw=()=>put(box,
+    s.photos.map(id=>item(thumbEl(id), ()=>{ s.photos=s.photos.filter(x=>x!==id); rmPh.push(id); draw(); })),
+    addPh.map(p=>item(h('img',{class:'th', src:p.thumb, alt:''}), ()=>{ addPh.splice(addPh.indexOf(p),1); draw(); })),
+    s.photos.length+addPh.length<3 ? h('button',{type:'button', class:'phadd', onclick:()=>fileIn.click()}, h('span',{class:'i'},'📷'), '写真・スクショ') : null);
+  draw();
+  add(wrap,h('div',{class:'lbl', style:'margin-top:0'},'写真（ストリートビューのスクショ、出口の案内板など。3枚まで）'), box, fileIn,
+    !s.photos.length && s.phn ? h('p',{class:'hint'}, `📷 写真（${s.phn}枚）は「${s.pho||'相手'}」の端末にあります`) : null);
+  return wrap;
+}
+function dupTrip(t){
+  const c=cleanTrip(JSON.parse(JSON.stringify({...t, id:uid(), title:t.title+'（コピー）', from:'', upd:Date.now(), crt:Date.now()})));
+  c.steps.forEach(s=>{ s.id=uid(); s.photos=[]; s.phn=0; s.pho=''; });
+  state.trips.push(c); save(); go('trip',c.id); toast('複製しました（写真は複製しません）');
+}
+// 帰り道：順番を逆にして、乗る⇄降りるを入れ替えた下書きを作る
+function reverseTrip(t){
+  const steps=[];
+  const rides=t.steps.filter(s=>s.kind==='ride'||s.kind==='xfer');
+  const goal=t.steps.find(s=>s.kind==='goal'); const exit=t.steps.find(s=>s.kind==='exit');
+  if(goal) steps.push(cleanStep({kind:'note', note:`${goal.f.place||'目的地'}を出る${goal.f.entr?'（入口：'+goal.f.entr+'）':''}`}));
+  const marks=t.steps.filter(s=>s.kind==='mark').reverse();
+  for(const m of marks) steps.push(cleanStep({kind:'mark', f:{sign:m.f.sign, turn:''}, lat:m.lat, lng:m.lng, note:m.f.turn?`行きは「${m.f.turn}」だった所`:'' , al:m.al}));
+  if(exit) steps.push(cleanStep({kind:'note', note:`${exit.f.place||'駅'}へ。行きは「${exit.f.exit||'出口'}」から出た`, lat:exit.lat, lng:exit.lng, al:exit.al}));
+  [...rides].reverse().forEach((r,i)=>{
+    const from = r.f.off || (i===0 && exit ? exit.f.place : '') || '';
+    steps.push(cleanStep({kind:i===0?'ride':'xfer', f:{place:from, off:r.f.place||''}}));
+  });
+  const first=t.steps.find(s=>s.kind==='ride');
+  if(steps.length && first) steps.push(cleanStep({kind:'goal', f:{place:first.f.place||''}}));
+  const c=cleanTrip({id:uid(), title:`${t.title}（帰り）`, date:t.date, dest:first?first.f.place:'', steps, upd:Date.now(), crt:Date.now()});
+  state.trips.push(c); save(); go('trip',c.id); toast('帰り道の下書きを作りました。路線・番線などを入れてください');
+}
+async function removeTrip(t){
+  state.tomb[t.id]=Date.now(); delete state.prog[t.id];
+  state.trips=state.trips.filter(x=>x!==t);
+  for(const s of t.steps) for(const id of s.photos){ try{ await photoDel(id); }catch(e){} thumbCache.delete(id); }
+  save();
+}
+
+/* ===== 質問に答えて作る ===== */
+function openWizard(trip){
+  const isNew=!trip;
+  const A={title:'', date:'', dest:'', ride:{}, xfers:[], exit:{}, marks:[], goal:{}};
+  const pages=[];
+  if(isNew) pages.push({q:'どこへ行きますか？', hint:'行き先の名前と日にち。日にちを入れると、時刻の通知やカレンダーに使えます。',
+    fields:[['title','行き方の名前','例：友だちの個展へ'],['dest','行き先','例：ギャラリーそら'],['date','日にち','',{type:'date'}]], obj:()=>A});
+  pages.push({q:'最初に乗る電車・バスは？', hint:'乗換案内で調べた内容を見ながら入れてください。わからない所は空でかまいません。', kind:'ride',
+    fields:[['place','乗る駅・バス停','例：あおば駅'],['time','出発時刻','',{type:'time'}],['line','路線・行き先','例：ひかり線（みなと行き）'],['plat','番線・のりば','例：2番線'],['car','乗る位置','例：4号車・階段の近く']], obj:()=>A.ride});
+  pages.push({q:'乗り換えはありますか？', hint:'あれば1つずつ入れて「この乗り換えを入れて、もう1つ」。なければ「次へ」。', kind:'xfer', repeat:'xfers',
+    fields:[['place','乗り換える駅','例：中央駅'],['time','次の発車時刻','',{type:'time'}],['gate','乗換の改札・通路','例：南口の乗換改札 → 地下通路'],['line','次の路線・行き先','例：そよかぜ線（うみべ行き）'],['plat','次の番線・のりば','例：5番線'],['car','乗る位置','例：前から2両目']]});
+  pages.push({q:'どこで降りて、どの出口から出ますか？', hint:'出口と「出て最初にどっちへ行くか」は、いちばん迷いやすい所です。', kind:'exit',
+    fields:[['place','降りる駅','例：さくら台駅'],['time','到着時刻','',{type:'time'}],['exit','出口（番号・名前）','例：B2出口'],['dir','出て最初に向かう方向・目印','例：出て右。パン屋が見える方へ']], obj:()=>A.exit});
+  pages.push({q:'途中で曲がる所や、目印はありますか？', hint:'ストリートビューで見た「青い看板のコンビニを左」のような目印を、順番に入れてください。位置と写真はあとで入れられます。', kind:'mark', repeat:'marks',
+    fields:[['sign','目印（見えるもの）','例：青い看板のコンビニ'],['turn','どうする','例：左へ曲がる',{turns:true}]]});
+  pages.push({q:'着いた建物で迷いそうなことは？', hint:'入口がわかりにくい、何階か、受付で何を言うか、など。', kind:'goal',
+    fields:[['place','行き先','例：ギャラリーそら'],['entr','入口','例：1階はカフェ。右側の細い階段から'],['floor','何階・受付・部屋','例：2階の受付で名前を言う']], obj:()=>A.goal});
+  let pi=0, cur={};
+  const body=h('div',{});
+  const d=dialog('', body);
+  const commitRepeat=(p)=>{ if(Object.values(cur).some(v=>String(v).trim())){ A[p.repeat].push(cur); cur={}; return true; } return false; };
+  const draw=()=>{
+    const p=pages[pi];
+    const o = p.repeat ? cur : p.obj();
+    if(p.kind==='goal' && !o.place) o.place=A.dest||(trip&&trip.dest)||'';
+    if(p.kind==='exit' && !o.place && A.xfers.length===0 && A.ride.off) o.place=A.ride.off;
+    const inputs=p.fields.map(([key,label,ph,opt])=>{
+      opt=opt||{};
+      const inp=h('input',{type:opt.type||'text', value:o[key]||'', placeholder:ph, maxlength:'120', oninput:e=>{ o[key]=e.target.value; }});
+      const fl=h('label',{class:'field'}, h('span',{},label), inp);
+      if(opt.turns) return [fl, h('div',{class:'quick'}, TURNS.map(x=>h('button',{type:'button', onclick:()=>{ o[key]=x; inp.value=x; }}, x)))];
+      return fl;
+    });
+    const list=p.repeat ? A[p.repeat] : [];
+    put(body,
+      h('div',{class:'wzstep'}, `質問 ${pi+1} / ${pages.length}`, p.kind?`　${KIND[p.kind].icon} ${KIND[p.kind].name}`:''),
+      h('div',{class:'wzq'}, p.q), h('p',{class:'hint'}, p.hint),
+      list.length ? h('ul',{class:'prev'}, list.map((x,i)=>h('li',{}, `${i+1}. ${p.kind==='mark'?`${x.sign||'目印'}${x.turn?'：'+x.turn:''}`:`${x.place||'駅'}${x.line?' → '+x.line:''}`}`))) : null,
+      inputs,
+      p.repeat ? h('button',{type:'button', class:'btn small', onclick:()=>{ if(commitRepeat(p)){ draw(); toast('入れました。続けてどうぞ'); } else toast('入力してから押してください'); }}, p.kind==='mark'?'＋ この目印を入れて、もう1つ':'＋ この乗り換えを入れて、もう1つ') : null,
+      h('div',{class:'dlgbtns'},
+        h('button',{class:'btn left', onclick:()=>d.close()},'やめる'),
+        pi>0 ? h('button',{class:'btn', onclick:()=>{ if(p.repeat) commitRepeat(p); pi--; draw(); }},'← 戻る') : null,
+        pi<pages.length-1 ? h('button',{class:'btn primary', onclick:()=>{ if(p.repeat) commitRepeat(p); pi++; draw(); body.scrollIntoView(); }},'次へ →')
+          : h('button',{class:'btn primary', onclick:()=>{ if(p.repeat) commitRepeat(p); finish(); }},'できあがり')));
+    const first=body.querySelector('input'); if(first && !first.value) setTimeout(()=>first.focus(),50);
+  };
+  const filled=o=>Object.values(o).some(v=>String(v||'').trim());
+  const finish=()=>{
+    const t=trip || createTrip({title:(A.title||'').trim() || (A.dest?`${A.dest.trim()}へ`:'新しい行き方'), dest:A.dest, date:A.date});
+    const S=[];
+    const exitPlace=(A.exit.place||'').trim();
+    const rides=[];
+    if(filled(A.ride)) rides.push(cleanStep({kind:'ride', time:A.ride.time, f:A.ride}));
+    for(const x of A.xfers) rides.push(cleanStep({kind:'xfer', time:x.time, f:x}));
+    // 降りる駅：次の乗換駅か、最後は出口の駅
+    rides.forEach((r,i)=>{ if(!r.f.off){ const nx=rides[i+1]; const v=nx?nx.f.place:exitPlace; if(v) r.f.off=v; } });
+    S.push(...rides);
+    if(filled(A.exit)) S.push(cleanStep({kind:'exit', time:A.exit.time, f:A.exit}));
+    for(const m of A.marks) S.push(cleanStep({kind:'mark', f:m}));
+    if(A.goal.entr || A.goal.floor || (A.goal.place && S.length)) S.push(cleanStep({kind:'goal', f:A.goal}));
+    t.steps.push(...S.filter(Boolean)); touch(t);
+    d.close(); go('trip',t.id);
+    toast(S.length?`${S.length}ステップを作りました。出口・目印・到着に位置を入れると、近づいたときに知らせます`:'行き方を作りました');
+  };
+  draw();
+}
+
+/* ===== 乗換案内の結果を貼り付けて取り込む ===== */
+const STATION_MARK=/^[■□◆◇●○◎▼▽★☆◉⦿]\s*/;
+function parseRouteText(text){
+  const lines=String(text||'').split(/\r?\n/).map(s=>s.replace(/[｜|│┃┊︙]/g,' ').replace(/\u3000/g,' ').trim()).filter(Boolean);
+  const sts=[]; let cur=null;
+  const times=s=>(s.match(/\b\d{1,2}:\d{2}\b/g)||[]).filter(x=>toMin(x.padStart(5,'0'))<24*60).map(x=>x.padStart(5,'0'));
+  const isLine=s=>/(線|ライン|ライナー|快速|急行|特急|各停|普通|新幹線|バス|行き|行\)|行）|方面|地下鉄|メトロ|モノレール|電鉄|鉄道)/.test(s) && !/(運賃|料金|IC|円|乗換[:：]?\s*\d|乗車\s*\d|徒歩\s*\d)/.test(s);
+  for(const raw of lines){
+    if(STATION_MARK.test(raw)){
+      const nm=raw.replace(STATION_MARK,'').replace(/\[?\d{1,2}:\d{2}\]?\s*(発|着)?/g,'').replace(/[（(][^）)]*番線[^）)]*[）)]/g,'').replace(/\s+/g,' ').trim();
+      cur={name:nm.split(' ')[0]||nm, own:times(raw), t:[], line:'', plat:'', car:'', walk:false};
+      sts.push(cur); continue;
+    }
+    if(!cur) continue;
+    cur.t.push(...times(raw));
+    const pl=raw.match(/(\d+)\s*番線/) || raw.match(/(\d+)\s*番?のりば/);
+    if(pl && !cur.plat) cur.plat=pl[0].replace(/\s/g,'');
+    const car=raw.match(/(\d+)\s*号車/); if(car && !cur.car) cur.car=car[0].replace(/\s/g,'');
+    if(/徒歩/.test(raw) && !cur.line) cur.walk=true;
+    if(!cur.line && isLine(raw)){ cur.line=raw.replace(/\d{1,2}:\d{2}\s*[-〜~→]\s*\d{1,2}:\d{2}/g,'').replace(/\d+\s*番線\s*(発|着)?/g,'').replace(/[\/／]\s*$/,'').replace(/\s+/g,' ').trim(); cur.walk=false; }
+  }
+  if(sts.length<2) return [];
+  const out=[]; let rideNo=0;
+  sts.forEach((st,i)=>{
+    const prev=sts[i-1], next=sts[i+1];
+    if(!next){
+      const arr = prev && prev.t.length>=2 ? prev.t[prev.t.length-1] : (st.own[0]||'');
+      out.push(cleanStep({kind:'exit', time:arr, f:{place:st.name}})); return;
+    }
+    if(!st.line) return; // 徒歩の区間など
+    const dep = st.t[0] || st.own[st.own.length-1] || '';
+    out.push(cleanStep({kind:rideNo===0?'ride':'xfer', time:dep, f:{place:st.name, line:st.line, plat:st.plat, car:st.car, off:next.name}}));
+    rideNo++;
+  });
+  return out.filter(Boolean);
+}
+// AIの回答（【種類】＋「- 項目: 値」）を読む
+function parseCanonical(text){
+  const out=[]; let cur=null;
+  const kmap={'乗る':'ride','電車・バスに乗る':'ride','乗り換え':'xfer','乗換':'xfer','駅を出る':'exit','出口':'exit','目印':'mark','目印・曲がり角':'mark','到着':'goal','メモ':'note'};
+  const lmap={};
+  for(const k of KINDS) for(const [key,label] of k.fields){ lmap[k.id+':'+label.replace(/（.*）/,'')]=key; }
+  for(const raw of String(text||'').split(/\r?\n/)){
+    const line=raw.replace(/\*\*/g,'').trim();
+    const m=line.match(/^【\s*([^】]+?)\s*】/);
+    if(m){ const k=kmap[m[1]]; cur = k ? {kind:k, f:{}, time:'', note:''} : null; if(cur) out.push(cur); continue; }
+    if(!cur) continue;
+    const kv=line.match(/^[-・*]\s*([^:：]+?)\s*[:：]\s*(.*)$/); if(!kv) continue;
+    const label=kv[1].replace(/（.*）/,'').trim(), val=kv[2].trim();
+    if(!val || /^(不明|なし|空欄|-|ー|―)$/.test(val)) continue;
+    if(/時刻/.test(label)){ const t=val.match(/(\d{1,2}):(\d{2})/); if(t) cur.time=`${pad(t[1])}:${t[2]}`; continue; }
+    if(label==='メモ'){ cur.note=val; continue; }
+    const key=lmap[cur.kind+':'+label] || (label==='駅'||label==='駅・バス停'?'place':null);
+    if(key) cur.f[key]=val;
+  }
+  return out.map(cleanStep).filter(Boolean);
+}
+function aiPrompt(text){
+  const tpl=KINDS.filter(k=>k.id!=='note').map(k=>[`【${k.short==='乗る'?'乗る':k.short==='乗換'?'乗り換え':k.name.replace('目印・曲がり角','目印')}】`, `- 時刻: `, ...k.fields.map(f=>`- ${f[1].replace(/（.*）/,'')}: `), '- メモ: '].join('\n')).join('\n\n');
+  return `次は、乗換案内アプリ（または地図アプリ）で調べた行き方です。これを、下の「決まった形式」に整理してください。
+
+# ルール
+- 乗る順番どおりに、【乗る】→【乗り換え】→【駅を出る】の順で書く。乗り換えが複数なら【乗り換え】を何回でも書く
+- 最後に降りる駅は【駅を出る】の「降りる駅」に書く。各【乗る】【乗り換え】の「降りる駅」には、その電車を降りる駅を書く
+- 時刻は 09:05 のように24時間の「時:分」で書く。【乗る】【乗り換え】は発車時刻、【駅を出る】は到着時刻
+- 番線・のりば・乗る位置（号車）・出口が書いてあれば入れる
+- 徒歩の道順の説明があれば【目印】として、見えるもの（目印）と、どうする（右へ曲がる など）に分けて書く
+- 書いていないことは推測せず、空欄のままにする。説明の文章や前置きは書かない
+
+# 決まった形式（この形だけで答える）
+${tpl}
+
+# 調べた行き方
+${text.trim()}`;
+}
+function openImport(t, isNew){
+  let mode='paste', parsed=[];
+  const ta=h('textarea',{rows:'8', placeholder:'乗換案内アプリの「テキストでコピー」「共有」で出た文章を、ここに貼り付けてください'});
+  const prev=h('div',{});
+  const body=h('div',{});
+  const d=dialog('📋 乗換案内の結果を取り込む', body);
+  const showPrev=()=>{
+    put(prev, parsed.length ? [h('p',{class:'okbox'}, `${parsed.length}ステップを読み取りました。確かめてから追加してください。`),
+      h('ul',{class:'prev'}, parsed.map(s=>h('li',{}, `${KIND[s.kind].icon} ${s.time?s.time+' ':''}${stepTitle(s)}`, stepSub(s)?h('div',{class:'muted', style:'font-size:12px'}, stepSub(s)):null)))]
+      : null);
+  };
+  const draw=()=>{
+    put(body,
+      h('div',{class:'row', style:'margin-bottom:8px'}, chip('そのまま読み取る', mode==='paste', ()=>{ mode='paste'; draw(); }), chip('AIに整えてもらう', mode==='ai', ()=>{ mode='ai'; draw(); })),
+      mode==='paste' ? [
+        h('p',{class:'hint'},'Yahoo!乗換案内・ジョルダン・駅探などの「■駅名」が並ぶ文章を読み取ります。うまく分かれないときは「AIに整えてもらう」を使ってください。'),
+        ta,
+        h('div',{class:'row', style:'margin-top:8px'}, h('button',{class:'btn primary', onclick:()=>{ parsed=parseRouteText(ta.value); showPrev(); if(!parsed.length) toast('読み取れませんでした。「AIに整えてもらう」を試してください'); }},'読み取る'))]
+      : [
+        h('p',{class:'hint'},'① 上の欄（そのまま読み取る）に貼った文章を使って、AIへの指示文を作ります。② コピーしてChatGPT・Gemini・Copilotなどに貼る。③ AIの答えを下に貼って「読み取る」。'),
+        ta.value.trim() ? h('pre',{class:'prompt'}, aiPrompt(ta.value)) : h('p',{class:'notice'},'先に「そのまま読み取る」の欄に、乗換案内の文章を貼ってください（Googleマップの画面なら、見えている文字を書き写したものでもかまいません）。'),
+        h('div',{class:'row', style:'margin:8px 0'}, h('button',{class:'btn', disabled:!ta.value.trim(), onclick:()=>copyText(aiPrompt(ta.value))},'📋 指示文をコピー')),
+        (()=>{ const ans=h('textarea',{rows:'6', placeholder:'AIの答え（【乗る】【乗り換え】… の形）を貼り付け'}); return [ans, h('div',{class:'row', style:'margin-top:8px'}, h('button',{class:'btn primary', onclick:()=>{ parsed=parseCanonical(ans.value); showPrev(); if(!parsed.length) toast('読み取れませんでした。AIの答えの形を確かめてください'); }},'読み取る'))]; })()],
+      prev,
+      h('div',{class:'dlgbtns'},
+        h('button',{class:'btn left', onclick:()=>d.close()},'閉じる'),
+        h('button',{class:'btn primary', onclick:()=>{
+          if(!parsed.length){ toast('先に「読み取る」を押してください'); return; }
+          t.steps.push(...parsed);
+          if(isNew){ const last=parsed.filter(s=>s.kind==='exit').pop(); if(last && last.f.place && t.title==='新しい行き方') t.title=`${last.f.place}へ`; }
+          touch(t); d.close(); go('trip',t.id); toast(`${parsed.length}ステップを追加しました。迷いどころチェックを見て、出口や目印を足してください`);
+        }},'追加する')));
+    showPrev();
+  };
+  if(isNew) d.addEventListener('close',()=>{ if(!t.steps.length && view.trip!==t.id){ state.trips=state.trips.filter(x=>x!==t); save(); render(); } });
+  draw();
+}
+
+/* ===== カレンダー（登録画面へのリンクと .ics を作るだけ。データは送信しない） ===== */
+function stepEndMin(t, s){
+  const i=t.steps.indexOf(s);
+  for(let j=i+1;j<t.steps.length;j++) if(t.steps[j].time){ const m=toMin(t.steps[j].time); if(m>toMin(s.time)) return Math.min(m, toMin(s.time)+120); }
+  return toMin(s.time)+10;
+}
+function calTitle(t,s){ return `🧭 ${stepTitle(s)}`.slice(0,200); }
+function calDetails(t,s){
+  return [`「${t.title}」`, ...stepDetails(s).map(([l,v])=>`${l}：${v}`), s.note, hasPos(s)?`地図：${mapUrl(s)}`:'', '（みちしるべメモから登録）'].filter(Boolean).join('\n');
+}
+function gcalUrl(t,s){
+  const st=t.date.replace(/-/g,'')+'T'+s.time.replace(':','')+'00', en=t.date.replace(/-/g,'')+'T'+fromMin(stepEndMin(t,s)).replace(':','')+'00';
+  const p=new URLSearchParams({action:'TEMPLATE', text:calTitle(t,s), dates:`${st}/${en}`, details:calDetails(t,s)});
+  try{ const tz=Intl.DateTimeFormat().resolvedOptions().timeZone; if(tz) p.set('ctz',tz); }catch(e){}
+  return 'https://calendar.google.com/calendar/render?'+p.toString();
+}
+function icsEscape(s){ return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n'); }
+function icsFold(line){
+  const enc=new TextEncoder(); const out=[]; let cur='', n=0;
+  for(const ch of line){ const b=enc.encode(ch).length; if(n+b>73){ out.push(cur); cur=' '; n=1; } cur+=ch; n+=b; }
+  out.push(cur); return out.join('\r\n');
+}
+function icsFor(t){
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//michi-memo//JA','CALSCALE:GREGORIAN'];
+  for(const s of timedSteps(t)){
+    const d=t.date.replace(/-/g,'');
+    L.push('BEGIN:VEVENT', `UID:${s.id}@michi-memo`, `DTSTAMP:${stamp}`, `DTSTART:${d}T${s.time.replace(':','')}00`, `DTEND:${d}T${fromMin(stepEndMin(t,s)).replace(':','')}00`,
+      icsFold('SUMMARY:'+icsEscape(calTitle(t,s))), icsFold('DESCRIPTION:'+icsEscape(calDetails(t,s))),
+      'BEGIN:VALARM','ACTION:DISPLAY', icsFold('DESCRIPTION:'+icsEscape(stepTitle(s))), `TRIGGER:-PT${state.settings.lead}M`,'END:VALARM','END:VEVENT');
+  }
+  L.push('END:VCALENDAR'); return L.join('\r\n')+'\r\n';
+}
+function openCal(t){
+  const ts=timedSteps(t);
+  if(!t.date){ info('先に「日にち」を入れてください。時刻のあるステップを、その日の予定としてカレンダーに入れます。'); return; }
+  if(!ts.length){ info('時刻の入ったステップがありません。「乗る」の出発時刻や「駅を出る」の到着時刻を入れてください。'); return; }
+  const d=dialog('📅 カレンダーに入れる',
+    h('p',{class:'hint'},`時刻のあるステップを1つずつ予定にします。iPhoneは「.icsファイル」で全部まとめて入り、${state.settings.lead}分前に通知が出ます。Androidは「＋📅」を1つずつ押してください（通知はGoogleカレンダーの設定どおり）。`),
+    h('ul',{class:'steps'}, ts.map(s=>h('li',{class:'st k-'+s.kind},
+      h('span',{class:'si'}, KIND[s.kind].icon),
+      h('span',{class:'mb', style:'cursor:default'}, h('span',{class:'ttl'}, h('span',{class:'tm'}, s.time), stepTitle(s))),
+      h('a',{class:'btn small', href:gcalUrl(t,s), target:'_blank', rel:'noopener noreferrer'},'＋📅')))),
+    h('div',{class:'dlgbtns'},
+      h('button',{class:'btn left', onclick:()=>d.close()},'閉じる'),
+      h('button',{class:'btn primary', onclick:()=>{ download(`${safeName(t.title)}.ics`, icsFor(t), 'text/calendar;charset=utf-8'); toast('.icsファイルを保存しました。開くとカレンダーに入ります'); }},'.icsファイル（まとめて・通知つき）')));
+}
+
+/* ===== 当日モード ===== */
+const G={trip:null, watch:null, pos:null, acc:null, posAt:0, heading:null, wake:null, timer:null, audio:null, gpsOn:false, gpsErr:'', hidden:false, oriOn:false};
+function prog(t){
+  let p=state.prog[t.id];
+  if(!p){ p={cur:0, hit:[], near:[], tal:[], day:today()}; state.prog[t.id]=p; }
+  if(p.day!==today()){ p.near=[]; p.tal=[]; p.hit=[]; p.day=today(); }
+  if(p.cur>=t.steps.length) p.cur=Math.max(0,t.steps.length-1);
+  return p;
+}
+function startGuide(t){
+  if(!t.steps.length){ toast('ステップがありません'); return; }
+  view.trip=t.id; G.trip=t; prog(t); save();
+  primeAudio();
+  view.page='guide'; render(); window.scrollTo(0,0);
+  if(t.steps.some(hasPos)) gpsStart();
+  if(state.settings.wake) wakeOn();
+  clearInterval(G.timer); G.timer=setInterval(tick,15000); tick();
+  startOrientation(false);
+}
+function stopGuide(){
+  gpsStop(); wakeOff(); clearInterval(G.timer); G.timer=null;
+  try{ speechSynthesis.cancel(); }catch(e){}
+  hideAlert(); pocketOff(); G.trip=null;
+}
+function gpsStart(){
+  if(!navigator.geolocation){ G.gpsErr='この端末では位置を使えません'; updateNav(); return; }
+  if(G.watch!=null) return;
+  G.gpsOn=true; G.gpsErr='';
+  G.watch=navigator.geolocation.watchPosition(onPos, e=>{ G.gpsErr = e.code===1 ? '位置情報の利用が許可されていません。ブラウザの設定で許可してください' : '位置を取得できません（屋内・地下では届きにくいです）'; updateNav(); },
+    {enableHighAccuracy:true, maximumAge:3000, timeout:30000});
+  updateNav();
+}
+function gpsStop(){ if(G.watch!=null){ try{ navigator.geolocation.clearWatch(G.watch); }catch(e){} } G.watch=null; G.gpsOn=false; }
+function onPos(p){
+  G.pos={lat:p.coords.latitude, lng:p.coords.longitude}; G.acc=p.coords.accuracy||0; G.posAt=Date.now(); G.gpsErr='';
+  if(Number.isFinite(p.coords.heading) && p.coords.speed>0.8 && !G.oriOn) G.heading=p.coords.heading;
+  checkGeo(); updateNav();
+}
+// 次に向かう位置（現在のステップ以降で、位置があり、まだ着いていないもの）
+function navTarget(t, pr){
+  for(let i=pr.cur;i<t.steps.length;i++){ const s=t.steps[i]; if(hasPos(s) && s.al!=='off' && !pr.hit.includes(s.id)) return {s,i}; }
+  return null;
+}
+function checkGeo(){
+  const t=G.trip; if(!t || !G.pos || G.acc>150) return;
+  const pr=prog(t);
+  let n=0;
+  for(let i=pr.cur;i<t.steps.length && n<2;i++){
+    const s=t.steps[i]; if(!hasPos(s) || s.al==='off' || pr.hit.includes(s.id)) continue; n++;
+    const d=dist(G.pos,s), R=RADII[s.al]||RADII.n;
+    if(d<=R.arrive+Math.min(G.acc,30)){
+      pr.hit.push(s.id); if(!pr.near.includes(s.id)) pr.near.push(s.id); pr.cur=i; save();
+      renderGuideBody(); fireAlert('arrive',s); return;
+    }
+    if(d<=R.near && !pr.near.includes(s.id)){
+      pr.near.push(s.id); save(); fireAlert('near',s,d); return;
+    }
+  }
+}
+function tick(){
+  const t=G.trip; if(!t) return;
+  updateClock();
+  if(t.date && t.date!==today()) return;
+  const pr=prog(t); const now=new Date(); const m=now.getHours()*60+now.getMinutes();
+  for(let i=pr.cur;i<t.steps.length;i++){
+    const s=t.steps[i]; if(!s.time || pr.tal.includes(s.id)) continue;
+    const tm=toMin(s.time);
+    if(m>=tm-state.settings.lead && m<=tm+1){ pr.tal.push(s.id); if(i>pr.cur) pr.cur=i; save(); renderGuideBody(); fireAlert('time',s); break; }
+  }
+}
+function nextTimed(t, pr){ for(let i=pr.cur;i<t.steps.length;i++) if(t.steps[i].time) return t.steps[i]; return null; }
+function updateClock(){
+  const el=document.getElementById('gclock'); const t=G.trip; if(!el || !t) return;
+  const s=nextTimed(t, prog(t));
+  if(!s){ put(el); return; }
+  const now=new Date(); const diff=toMin(s.time)-(now.getHours()*60+now.getMinutes());
+  const day = t.date && t.date!==today() ? `（${md(t.date)}）` : '';
+  put(el, '⏰ ', h('b',{}, s.time), ` ${stepTitle(s)}${day} `, !day && diff>=0 ? h('b',{}, diff===0?'まもなく':`あと${diff}分`) : !day && diff<0 ? h('span',{}, diff>=-60?`（${-diff}分すぎ）`:'（時刻をすぎています）') : null);
+}
+function setCur(i){
+  const t=G.trip; const pr=prog(t);
+  pr.cur=Math.max(0,Math.min(t.steps.length-1,i)); save(); renderGuideBody(); updateNav();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function renderGuide(){
+  const t=tripById(view.trip); G.trip=t;
+  const f=document.createDocumentFragment();
+  add(f,h('div',{id:'gbody'}));
+  setTimeout(()=>{ renderGuideBody(); updateNav(); updateClock(); },0);
+  return f;
+}
+function renderGuideBody(){
+  const box=document.getElementById('gbody'); const t=G.trip; if(!box || !t) return;
+  const pr=prog(t); const s=t.steps[pr.cur]; const k=KIND[s.kind];
+  const isLast=pr.cur===t.steps.length-1;
+  const det=stepDetails(s);
+  put(box,
+    h('section',{class:'card'},
+      h('div',{class:'gtop'}, h('strong',{}, `${pr.cur+1} / ${t.steps.length}`), h('span',{class:'gclock', id:'gclock'})),
+      h('div',{class:'prog'}, h('i',{style:`width:${Math.round((pr.cur+1)/t.steps.length*100)}%`})),
+      h('div',{class:'gcur k-'+s.kind},
+        h('div',{class:'gk'}, `${k.icon} ${k.name}`),
+        h('div',{class:'gt'}, s.time?h('span',{class:'tm'}, s.time):null, stepTitle(s)),
+        det.length ? h('dl',{class:'gf'}, det.map(([l,v])=>[h('dt',{},l), h('dd',{},v)])) : null,
+        s.note ? h('p',{class:'gn'}, s.note) : null,
+        s.photos.length ? h('div',{class:'gph'}, s.photos.map((id,i)=>h('button',{class:'thbtn', 'aria-label':`写真${i+1}を大きく見る`, onclick:()=>openViewer(s.photos,i)}, thumbEl(id)))) : null,
+        isLast && t.memo ? h('p',{class:'gn'}, '📝 '+t.memo) : null),
+      h('div',{class:'gnav', id:'gnav'}),
+      h('div',{class:'gctl'},
+        h('button',{class:'btn', disabled:pr.cur===0, onclick:()=>setCur(pr.cur-1)},'◀ 前へ'),
+        isLast ? h('button',{class:'btn go', onclick:()=>{ go('trip'); toast('おつかれさまでした'); }},'🏁 おわり') : h('button',{class:'btn primary', onclick:()=>setCur(pr.cur+1)},'次へ ▶')),
+      h('div',{class:'gmini'},
+        h('button',{class:'btn small', onclick:()=>speak(stepSpeech(s), true)},'🔊 読み上げ'),
+        h('button',{class:'btn small', onclick:pocketOn},'🌙 ポケットモード'),
+        (()=>{ const n=navTarget(t,pr); const tg=n?n.s:(hasPos(s)?s:null); return tg ? h('a',{class:'btn small', href:walkUrl(tg), target:'_blank', rel:'noopener noreferrer'},'🗺 地図アプリで道案内') : null; })(),
+        typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function' && !G.oriOn ? h('button',{class:'btn small', onclick:()=>startOrientation(true)},'🧭 向きを使う') : null)),
+    h('section',{class:'card'},
+      h('div',{class:'gpsline'},
+        h('span',{class:'dot', id:'gdot'}), h('span',{id:'gstat', style:'flex:1;min-width:10em'}),
+        t.steps.some(hasPos) ? h('button',{class:'btn small', 'aria-pressed':String(G.gpsOn), onclick:()=>{ if(G.gpsOn) gpsStop(); else gpsStart(); renderGuideBody(); updateNav(); }}, G.gpsOn?'📍 現在地：オン':'📍 現在地：オフ') : null,
+        h('button',{class:'btn small', 'aria-pressed':String(!!G.wake), onclick:async()=>{ if(G.wake) await wakeOff(); else await wakeOn(); renderGuideBody(); updateNav(); }}, G.wake?'💡 画面をつけたまま：オン':'💡 画面をつけたまま：オフ')),
+      h('p',{class:'hint', style:'margin:8px 0 0'},'画面を消す（スリープ）と位置を確認できません。カバンやポケットに入れるときは「🌙 ポケットモード」にすると、画面をつけたまま真っ暗にして電池の減りを抑えます。')),
+    h('section',{class:'card'}, h('h2',{},'全体の流れ'),
+      h('ul',{class:'steps'}, t.steps.map((x,i)=>h('li',{class:'st k-'+x.kind+(i===pr.cur?' cur':'')+(i<pr.cur?' past':'')},
+        h('span',{class:'si'}, pr.hit.includes(x.id)||i<pr.cur ? '✓' : KIND[x.kind].icon),
+        h('button',{class:'mb', onclick:()=>setCur(i)}, h('span',{class:'ttl'}, x.time?h('span',{class:'tm'}, x.time):null, stepTitle(x)),
+          hasPos(x)&&x.al!=='off' ? h('span',{class:'meta'}, '📍近づいたら知らせる') : null)))),
+      h('div',{class:'row', style:'margin-top:10px'},
+        h('button',{class:'btn small', onclick:async()=>{ if(!await ask('最初のステップに戻し、「知らせた」記録を消しますか？','最初から')) return; state.prog[t.id]={cur:0, hit:[], near:[], tal:[], day:today()}; save(); renderGuideBody(); updateNav(); }},'↺ 最初から'),
+        h('button',{class:'btn small', onclick:()=>{ go('trip'); }},'✏️ 編集する'))));
+  updateClock();
+}
+function updateNav(){
+  const t=G.trip; if(!t) return;
+  const pr=prog(t);
+  const nav=document.getElementById('gnav'), dot=document.getElementById('gdot'), stat=document.getElementById('gstat');
+  const n=navTarget(t,pr);
+  let pocketText='';
+  if(nav){
+    if(!t.steps.some(hasPos)) put(nav, h('span',{class:'s'},'位置の入ったステップがないため、距離は出ません。「次へ」で進めてください。'));
+    else if(!n) put(nav, h('span',{class:'s'},'この先に位置の入ったステップはありません。'));
+    else if(!G.pos) put(nav, h('div',{class:'arrow'},'…'), h('div',{}, h('div',{class:'d'},'現在地を確認中'), h('div',{class:'s'}, `次の位置：${stepTitle(n.s)}`)));
+    else {
+      const d=dist(G.pos,n.s), b=bearing(G.pos,n.s);
+      const rot = G.heading!=null ? b-G.heading : b;
+      pocketText=`${KIND[n.s.kind].icon} ${fmtDist(d)}`;
+      put(nav, h('div',{class:'arrow', style:`transform:rotate(${Math.round(rot)}deg)`, 'aria-hidden':'true'},'↑'),
+        h('div',{style:'min-width:0'},
+          h('div',{class:'d'}, `あと ${fmtDist(d)}`),
+          h('div',{}, `${KIND[n.s.kind].icon} ${stepTitle(n.s)}`),
+          h('div',{class:'s'}, `${dir8(b)}の方向（${G.heading!=null?'矢印はスマホの向き基準':'矢印は上が北'}）・誤差±${Math.round(G.acc)}m`)));
+    }
+  }
+  if(dot) dot.className='dot'+(G.gpsErr?' bad':(G.gpsOn&&G.pos?' on':''));
+  if(stat) stat.textContent = G.gpsErr ? G.gpsErr : !G.gpsOn ? '現在地は使っていません' : !G.pos ? '現在地を確認しています…' : `現在地を確認中（${Math.max(0,Math.round((Date.now()-G.posAt)/1000))}秒前）`;
+  const pd=document.getElementById('pkd'); if(pd) pd.textContent=pocketText || stepTitle(t.steps[pr.cur]);
+}
+/* 向き（コンパス） */
+function onOri(e){
+  let hd=null;
+  if(typeof e.webkitCompassHeading==='number') hd=e.webkitCompassHeading;
+  else if(e.absolute && typeof e.alpha==='number') hd=(360-e.alpha)%360;
+  if(hd==null) return;
+  const so=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:0;
+  G.heading=(hd+so)%360; G.oriOn=true;
+  if(!onOri.t || Date.now()-onOri.t>500){ onOri.t=Date.now(); updateNav(); }
+}
+async function startOrientation(ask){
+  if(G.oriListen) return;
+  try{
+    if(typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function'){
+      if(!ask) return;
+      const r=await DeviceOrientationEvent.requestPermission(); if(r!=='granted'){ toast('向きの利用が許可されませんでした'); return; }
+      window.addEventListener('deviceorientation',onOri); G.oriListen=true; renderGuideBody(); updateNav(); return;
+    }
+    if('ondeviceorientationabsolute' in window){ window.addEventListener('deviceorientationabsolute',onOri); G.oriListen=true; }
+    else if('ondeviceorientation' in window){ window.addEventListener('deviceorientation',onOri); G.oriListen=true; }
+  }catch(e){}
+}
+/* 画面をつけたまま */
+async function wakeOn(){
+  try{ if('wakeLock' in navigator){ G.wake=await navigator.wakeLock.request('screen'); G.wake.addEventListener('release',()=>{ G.wake=null; updateWakeBtn(); }); } else toast('この端末では「画面をつけたまま」を使えません'); }
+  catch(e){ G.wake=null; }
+}
+async function wakeOff(){ try{ if(G.wake) await G.wake.release(); }catch(e){} G.wake=null; }
+function updateWakeBtn(){ if(view.page==='guide' && !document.hidden) { renderGuideBody(); updateNav(); } }
+/* ポケットモード（真っ暗にして、長押しで戻る） */
+function pocketOn(){
+  const p=document.getElementById('pocket');
+  put(p, h('div',{}, h('div',{class:'pd', id:'pkd'}, ''), h('div',{class:'ph2'},'ポケットモード中', h('br'), '近づくと振動・音・読み上げで知らせます', h('br'), '画面を長押し（1秒）で戻る'), h('div',{class:'ring'})));
+  p.hidden=false; if(!G.wake && state.settings.wake) wakeOn(); updateNav();
+  let tm=null;
+  p.onpointerdown=e=>{ e.preventDefault(); p.classList.add('hold'); tm=setTimeout(()=>{ pocketOff(); toast('ポケットモードを終わりました'); },900); };
+  p.onpointerup=p.onpointercancel=p.onpointerleave=()=>{ p.classList.remove('hold'); clearTimeout(tm); };
+}
+function pocketOff(){ const p=document.getElementById('pocket'); p.hidden=true; p.classList.remove('hold'); }
+/* 音・振動・読み上げ */
+function primeAudio(){
+  try{ if(!G.audio){ const AC=window.AudioContext||window.webkitAudioContext; if(AC) G.audio=new AC(); } if(G.audio && G.audio.state==='suspended') G.audio.resume(); }catch(e){}
+  try{ if('speechSynthesis' in window){ const u=new SpeechSynthesisUtterance(' '); u.volume=0; const v=jaVoice(); if(v){ u.voice=v; u.lang=v.lang; } speechSynthesis.speak(u); } }catch(e){}
+}
+function chime(kind){
+  if(!state.settings.sound || !G.audio) return;
+  try{
+    const ac=G.audio, t0=ac.currentTime+0.02;
+    const notes = kind==='arrive' ? [784,988,1319] : kind==='time' ? [880,880,880] : [659,988];
+    notes.forEach((f,i)=>{
+      const o=ac.createOscillator(), g=ac.createGain(); o.type='sine'; o.frequency.value=f;
+      const s=t0+i*0.22; g.gain.setValueAtTime(0.0001,s); g.gain.exponentialRampToValueAtTime(0.35,s+0.02); g.gain.exponentialRampToValueAtTime(0.0001,s+0.4);
+      o.connect(g); g.connect(ac.destination); o.start(s); o.stop(s+0.45);
+    });
+  }catch(e){}
+}
+let voices=[];
+function jaVoice(){
+  try{ voices=speechSynthesis.getVoices(); }catch(e){ return null; }
+  return voices.find(v=>/^ja/i.test(v.lang) && v.localService) || null;  // 端末の中の声だけを使う
+}
+if('speechSynthesis' in window) try{ speechSynthesis.addEventListener('voiceschanged',()=>{ voices=speechSynthesis.getVoices(); }); }catch(e){}
+function speak(text, manual){
+  if(!('speechSynthesis' in window)) { if(manual) toast('この端末では読み上げを使えません'); return; }
+  if(!state.settings.speak && !manual) return;
+  const v=jaVoice();
+  if(!v){ if(manual) toast('この端末には、端末の中で読み上げる日本語の声が見つかりませんでした'); return; }
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text.slice(0,400)); u.voice=v; u.lang=v.lang; u.rate=1.02; speechSynthesis.speak(u); }catch(e){}
+}
+function vibe(kind){ if(!state.settings.vibe || !navigator.vibrate) return; try{ navigator.vibrate(kind==='arrive'?[400,150,400,150,700]:kind==='time'?[250,120,250,120,250]:[300,200,300]); }catch(e){} }
+function fireAlert(kind, s, d){
+  const head = kind==='arrive' ? '📍 着きました' : kind==='near' ? `📍 まもなく（あと${fmtDist(d)}）` : `⏰ ${s.time} まもなく`;
+  const det=stepDetails(s);
+  const a=document.getElementById('alert');
+  put(a, h('div',{class:'al k-'+s.kind},
+    h('div',{class:'alh'}, head), h('div',{class:'alt'}, `${KIND[s.kind].icon} ${stepTitle(s)}`),
+    det.length ? h('dl',{class:'gf'}, det.map(([l,v])=>[h('dt',{},l), h('dd',{},v)])) : null,
+    s.note ? h('p',{class:'gn'}, s.note) : null,
+    s.photos.length ? h('div',{class:'gph'}, thumbEl(s.photos[0])) : null,
+    h('div',{class:'row', style:'margin-top:14px'},
+      h('button',{class:'btn', onclick:()=>speak(stepSpeech(s),true)},'🔊 もう一度'),
+      h('button',{class:'btn primary', onclick:hideAlert},'OK'))));
+  a.hidden=false;
+  vibe(kind); chime(kind);
+  const pre = kind==='arrive' ? '着きました。' : kind==='near' ? `まもなく、あと${Math.round(d/10)*10}メートル。` : `${s.time}、まもなくです。`;
+  setTimeout(()=>speak(pre+stepSpeech(s)), state.settings.sound?650:0);
+}
+function hideAlert(){ const a=document.getElementById('alert'); a.hidden=true; put(a); }
+document.addEventListener('visibilitychange',()=>{
+  if(view.page!=='guide') return;
+  if(document.hidden){ G.hidden=Date.now(); return; }
+  if(G.hidden && Date.now()-G.hidden>20000) toast('画面が消えていた間は、位置を確認できませんでした');
+  G.hidden=false;
+  if(state.settings.wake && !G.wake) wakeOn().then(()=>{ renderGuideBody(); updateNav(); });
+  tick();
+});
+
+/* ----- 設定 ----- */
+function renderSettings(){
+  const f=document.createDocumentFragment();
+  const S=state.settings;
+  const sw=(key,label,sub)=>h('label',{class:'sw'}, h('input',{type:'checkbox', checked:S[key], onchange:e=>{ S[key]=e.target.checked; save(); }}), h('span',{}, label, sub?[h('br'), h('span',{class:'hint'}, sub)]:null));
+  add(f,h('section',{class:'card'}, h('h2',{},'🔔 知らせ方'),
+    sw('vibe','振動'), sw('sound','音（チャイム）'), sw('speak','読み上げ','端末の中の日本語の声だけを使います（声のデータを外部に送りません）'),
+    sw('wake','当日モードで画面をつけたままにする','画面が消えると位置を確認できないため、オンをおすすめします'),
+    h('label',{class:'field', style:'margin-top:10px'}, h('span',{},'時刻の何分前に知らせるか（カレンダーの通知も同じ）'),
+      h('select',{onchange:e=>{ S.lead=Number(e.target.value); save(); }}, [1,2,3,5].map(n=>h('option',{value:String(n), selected:S.lead===n}, `${n}分前`)))),
+    h('button',{class:'btn', style:'margin-top:6px', onclick:()=>{ primeAudio(); fireAlert('arrive', cleanStep({kind:'mark', f:{sign:'青い看板のコンビニ', turn:'左へ曲がる'}, note:'これは知らせ方のテストです'})); }},'🔔 知らせ方をテストする')));
+  const dev=h('input',{type:'text', class:'grow', maxlength:'30', value:S.device, placeholder:'例：パパのスマホ', onchange:e=>{ S.device=e.target.value.trim(); save(); toast('保存しました'); }});
+  add(f,h('section',{class:'card'}, h('h2',{},'🔗 家族に送る'),
+    h('label',{class:'field'}, h('span',{},'この端末の名前（送った相手に「だれから」が出ます）'), dev),
+    h('details',{class:'help'}, h('summary',{},'しくみ'),
+      h('ul',{},
+        h('li',{},'行き方の画面の「🔗 家族に送る」で、道順（写真なし）をリンクにして、LINEなどで送れます'),
+        h('li',{},'リンクには、入れた位置（緯度経度）も入ります。データはURLの「#」より後ろにあり、インターネット上のどこにも送られず、開いた端末の中だけで読み取ります'),
+        h('li',{},'同じ行き方を送り直すと、新しく直した方に置き換わります')))));
+  const withPh=h('input',{type:'checkbox', checked:true});
+  const usage=h('span',{class:'hint'});
+  if(navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(e=>{ usage.textContent=`このサイトの使用量：約${(e.usage/1048576).toFixed(1)}MB`; }).catch(()=>{});
+  add(f,h('section',{class:'card'}, h('h2',{},'💾 バックアップ'),
+    h('p',{class:'hint'},'データはこのブラウザの中だけに保存されています。機種変更のときや、ときどき書き出してください。'),
+    h('label',{class:'sw', style:'margin-bottom:8px'}, withPh, '写真も含める（ファイルが大きくなります）'),
+    h('div',{class:'row'},
+      h('button',{class:'btn primary', onclick:()=>exportBackup(withPh.checked)},'バックアップを書き出す'),
+      h('button',{class:'btn', onclick:()=>jsonPick()},'読み込む'),
+      h('button',{class:'btn danger', onclick:async()=>{ if(!await ask('行き方・写真・設定をすべて削除します。元に戻せません。よろしいですか？','すべて削除',{danger:true})) return; state=freshState(); try{ await photoClear(); }catch(e){} thumbCache.clear(); save(); go('home'); toast('削除しました'); }},'すべて削除')),
+    h('p',{style:'margin:8px 0 0'}, usage)));
+  add(f,h('section',{class:'card'}, h('h2',{},'📱 スマホで使うコツ'),
+    h('ul',{style:'padding-left:20px;margin:0;font-size:14px'},
+      h('li',{},'ホーム画面に追加すると、アプリのように開けます（iPhone：共有ボタン →「ホーム画面に追加」／Android：︙ →「ホーム画面に追加」）'),
+      h('li',{},'当日は「▶ 出発」を押してから、位置情報の利用を「許可」してください'),
+      h('li',{},'このページは画面を消すと動きません。カバンに入れるときは「🌙 ポケットモード」、時刻のある所はカレンダーの通知を使うと安心です'),
+      h('li',{},'地下や大きな駅の中では位置がずれやすいので、駅の中は「次へ」で進め、地上に出てからの目印に位置を入れるのがおすすめです'),
+      h('li',{},'iPhoneのSafariは、しばらく開かなかったサイトのデータを消すことがあります。ときどきバックアップを書き出してください'))));
+  add(f,h('section',{class:'card'}, h('h2',{},'🔒 セキュリティについて'),
+    h('p',{},'このページは、外部のサーバーと一切通信しない設定（Content Security Policy）にしています。行き方・位置・写真がインターネットやAIに送られることはありません。現在地も、この端末の中で距離を計算するだけです。'),
+    h('p',{class:'hint'},'「地図で確認」「地図アプリで道案内」「＋📅」は、押したときだけGoogleマップやGoogleカレンダーの画面を開きます。AIへの指示文は、コピーしてご自身で貼る方式です。')));
+  return f;
+}
+
+/* ===== 共有・バックアップ ===== */
+function compact(o){ for(const k of Object.keys(o)){ const v=o[k]; if(v===''||v===0||v===false||v==null||(Array.isArray(v)&&!v.length)||(typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length)) delete o[k]; } return o; }
+const packStep=(s,withPh)=>compact({i:s.id, k:s.kind, t:s.t, m:s.time, f:s.f, n:s.note, a:s.lat, o:s.lng, l:s.al==='n'?'':s.al, pn:s.photos.length||s.phn, po:s.photos.length?state.settings.device:s.pho, ph:withPh?s.photos:null});
+const packTrip=(t,withPh)=>compact({i:t.id, ti:t.title, d:t.date, ds:t.dest, me:t.memo, u:t.upd, c:t.crt, fr:t.from, st:t.steps.map(s=>packStep(s,withPh))});
+function unStep(x){ const s=cleanStep({id:x.i, kind:x.k, t:x.t, time:x.m, f:x.f, note:x.n, lat:x.a, lng:x.o, al:x.l||'n', photos:[], phn:x.pn, pho:x.po}); if(s && Array.isArray(x.ph)) s._ph=x.ph.map(y=>str(y,40)).filter(Boolean).slice(0,3); return s; }
+function unTrip(x){ if(!x||typeof x!=='object') return null; const t=cleanTrip({id:x.i, title:x.ti, date:x.d, dest:x.ds, memo:x.me, upd:x.u, crt:x.c, from:x.fr, steps:[]}); t.steps=(Array.isArray(x.st)?x.st:[]).slice(0,60).map(unStep).filter(Boolean); return t; }
+async function deflate(text){
+  if(typeof CompressionStream==='undefined') return null;
+  const s=new Blob([text]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+async function inflate(bytes){ const s=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')); return new Response(s).text(); }
+function b64u(bytes){ let s=''; for(let i=0;i<bytes.length;i+=0x8000) s+=String.fromCharCode(...bytes.subarray(i,i+0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function unb64u(s){ const b=atob(s.replace(/-/g,'+').replace(/_/g,'/')); const u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
+function sharePayload(t){ return {app:APP, k:'share', v:1, from:state.settings.device, t:Date.now(), trips:[packTrip(t,false)]}; }
+async function shareUrl(payload){
+  const json=JSON.stringify(payload); const z=await deflate(json);
+  const code=z ? 'z'+b64u(z) : 'u'+b64u(new TextEncoder().encode(json));
+  return `${location.href.split('#')[0]}#share=${code}`;
+}
+async function openShare(t){
+  const p=sharePayload(t); const url=await shareUrl(p);
+  const ph=t.steps.reduce((n,s)=>n+s.photos.length,0);
+  const d=dialog('🔗 家族に送る',
+    h('p',{class:'hint'},`「${t.title}」の道順（${t.steps.length}ステップ）を、LINEなどで送ります。相手がリンクを開くと、相手の「みちしるべメモ」に入ります。`),
+    ph ? h('p',{class:'notice'},`写真（${ph}枚）は送りません。必要なら写真は別に送ってください。`) : null,
+    t.steps.some(hasPos) ? h('p',{class:'hint'},'入れた位置（緯度経度）も一緒に送ります。') : null,
+    !state.settings.device ? h('p',{class:'notice'},'「設定」でこの端末の名前（例：パパのスマホ）を入れておくと、相手に「だれから」が伝わります。') : null,
+    h('p',{class:'hint'}, `リンクの長さ ${url.length.toLocaleString()}文字`+(url.length>4000?'。長いので、切れる場合は「ファイルで送る」を使ってください':'')),
+    h('div',{class:'dlgbtns'},
+      h('button',{class:'btn left', onclick:()=>d.close()},'閉じる'),
+      h('button',{class:'btn', onclick:()=>shareFile(p, `${safeName(t.title)}_道順.json`)},'📦 ファイルで送る'),
+      h('button',{class:'btn primary', onclick:async()=>{
+        if(location.protocol==='file:') await info('このページはパソコン内のファイルとして開かれているため、リンクを相手の端末で開くことはできません。GitHub Pagesなどの公開URLで開いてからお使いください。');
+        const text=`🧭 ${state.settings.device?state.settings.device+'から':''}「${t.title}」の行き方です。開くと「みちしるべメモ」に入ります。`;
+        if(navigator.share){ try{ await navigator.share({title:'みちしるべメモ', text, url}); d.close(); return; }catch(e){ if(e && e.name==='AbortError') return; } }
+        copyText(text+'\n'+url);
+      }},'🔗 リンクで送る')));
+}
+async function shareFile(payload, name){
+  const text=JSON.stringify(payload);
+  try{ const file=new File([text], name, {type:'application/json'}); if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:'みちしるべメモ'}); return; } }
+  catch(e){ if(e && e.name==='AbortError') return; }
+  download(name, text, 'application/json'); toast('ファイルを保存しました。LINEなどで送ってください');
+}
+async function exportBackup(withPh){
+  const p={app:APP, k:'backup', v:1, from:state.settings.device, t:Date.now(), trips:state.trips.map(t=>packTrip(t,withPh)), tomb:state.tomb,
+    set:{device:state.settings.device, sound:state.settings.sound, vibe:state.settings.vibe, speak:state.settings.speak, lead:state.settings.lead, wake:state.settings.wake}};
+  if(withPh){
+    busy(true,'写真をまとめています…'); p.photos=[];
+    try{ for(const t of state.trips) for(const s of t.steps) for(const id of s.photos){ const x=await photoGet(id); if(x) p.photos.push({i:id, t:x.thumb, f:await blobToDataUrl(x.full)}); } }
+    catch(e){ busy(false); toast('写真の読み出しに失敗しました'); return; }
+    busy(false);
+  }
+  download(`みちしるべメモ_バックアップ_${today()}.json`, JSON.stringify(p), 'application/json');
+}
+function parsePayload(data){
+  if(!data || data.app!==APP || !Array.isArray(data.trips)) throw new Error('bad');
+  return {from:str(data.from,30), t:num(data.t,0,9e15), kind:data.k==='backup'?'backup':'share',
+    trips:data.trips.slice(0,500).map(unTrip).filter(Boolean), tomb:cleanTomb(data.tomb),
+    set:data.set && typeof data.set==='object' ? data.set : null, photos:Array.isArray(data.photos)?data.photos.slice(0,3000):[]};
+}
+async function applyPayload(P){
+  const photoIds=new Set();
+  for(const x of P.photos){
+    try{ const id=str(x.i,40); if(!id || typeof x.f!=='string' || typeof x.t!=='string' || !/^data:image\/(jpeg|png|webp);base64,/.test(x.t) || !/^data:image\/(jpeg|png|webp);base64,/.test(x.f)) continue;
+      await photoPut({id, full:await dataUrlToBlob(x.f), thumb:x.t, crt:Date.now()}); thumbCache.set(id,x.t); photoIds.add(id); }catch(e){}
+  }
+  let addN=0, updN=0, delN=0, skip=0;
+  for(const r of P.trips){
+    if(P.kind==='share' && !r.from) r.from=P.from;
+    for(const s of r.steps){ if(s._ph){ const ok=s._ph.filter(id=>photoIds.has(id)); if(ok.length){ s.photos=ok; s.phn=ok.length; s.pho=state.settings.device; } } delete s._ph; }
+    const l=tripById(r.id);
+    if(l){
+      if(r.upd>l.upd){
+        // 同じステップの写真は、こちらの端末の物を残す
+        const lp=new Map(l.steps.map(s=>[s.id,s]));
+        for(const s of r.steps){ const o=lp.get(s.id); if(o && o.photos.length && !s.photos.length){ s.photos=o.photos; s.phn=o.photos.length; s.pho=o.pho; } }
+        const keep=new Set(r.steps.flatMap(s=>s.photos));
+        for(const s of l.steps) for(const id of s.photos) if(!keep.has(id)){ try{ await photoDel(id); }catch(e){} }
+        Object.assign(l, r); updN++;
+      } else skip++;
+    } else {
+      const tb=state.tomb[r.id]; if(tb && tb>=r.upd && P.kind==='backup'){ skip++; continue; }
+      if(tb) delete state.tomb[r.id];
+      state.trips.push(r); addN++;
+    }
+  }
+  for(const [id,tm] of Object.entries(P.tomb)){ const x=tripById(id); if(x && tm>x.upd){ await removeTrip(x); delN++; } if(!state.tomb[id] || state.tomb[id]<tm) state.tomb[id]=tm; }
+  if(P.set && P.kind==='backup'){ const s=sanitize({trips:[], settings:P.set}); if(s){ const dv=state.settings.device; state.settings=s.settings; if(dv) state.settings.device=dv; } }
+  save();
+  return {addN, updN, delN, skip};
+}
+function receiveDialog(P){
+  const when=P.t ? new Date(P.t) : null;
+  const one=P.kind==='share' && P.trips.length===1 ? P.trips[0] : null;
+  const d=dialog(P.kind==='backup'?'バックアップを読み込む':'行き方が届きました',
+    h('p',{}, P.kind==='backup' ? 'バックアップ' : `${P.from||'相手'}さんから`, when?`（${when.getMonth()+1}/${when.getDate()} ${pad(when.getHours())}:${pad(when.getMinutes())}）`:''),
+    one ? h('div',{class:'card', style:'margin:6px 0'}, h('strong',{}, one.title), h('div',{class:'hint', style:'margin:2px 0 0'}, `${one.date?md(one.date)+'・':''}${one.steps.length}ステップ`),
+        h('div',{class:'flow'}, one.steps.map(s=>KIND[s.kind].icon).join('›')))
+      : h('p',{}, `行き方 ${P.trips.length}件`, P.photos.length?`・写真 ${P.photos.length}枚`:''),
+    h('p',{class:'hint'}, P.kind==='backup' ? '今の内容と合わさります。同じ行き方は、新しく直した方を残します。' : '同じ行き方がすでにある場合は、新しく直した方を残します。写真は届きません。'),
+    h('div',{class:'dlgbtns'},
+      h('button',{class:'btn', onclick:()=>d.close()},'取り込まない'),
+      h('button',{class:'btn primary', onclick:async()=>{
+        busy(true,'取り込んでいます…'); let r;
+        try{ r=await applyPayload(P); } finally { busy(false); }
+        d.close();
+        if(one && tripById(one.id)) go('trip',one.id); else go('home');
+        toast(`取り込みました（追加 ${r.addN}・更新 ${r.updN}${r.delN?'・削除 '+r.delN:''}${r.skip?'・こちらの方が新しい '+r.skip:''}）`);
+      }},'取り込む')));
+}
+async function receiveShare(code){
+  try{
+    const txt = code[0]==='z' ? await inflate(unb64u(code.slice(1))) : new TextDecoder().decode(unb64u(code.slice(1)));
+    receiveDialog(parsePayload(JSON.parse(txt)));
+  }catch(e){ toast('共有リンクを読み取れませんでした。リンクが途中で切れていないか確認してください'); }
+}
+function jsonPick(){
+  const inp=h('input',{type:'file', accept:'.json,application/json,text/plain', style:'display:none', onchange:async e=>{
+    const file=e.target.files[0]; inp.remove(); if(!file) return;
+    if(file.size>300*1024*1024){ toast('ファイルが大きすぎます'); return; }
+    try{ receiveDialog(parsePayload(JSON.parse(await file.text()))); }
+    catch(err){ info('このファイルは読み込めませんでした。「みちしるべメモ」で書き出したファイルを選んでください。'); }
+  }});
+  document.body.append(inp); inp.click();
+}
+
+/* ===== サンプル（架空の駅・お店） ===== */
+async function signPhoto(){
+  const c=document.createElement('canvas'); c.width=960; c.height=720; const x=c.getContext('2d');
+  const sky=x.createLinearGradient(0,0,0,400); sky.addColorStop(0,'#9fd3ff'); sky.addColorStop(1,'#e8f6ff'); x.fillStyle=sky; x.fillRect(0,0,960,720);
+  x.fillStyle='#b9bec5'; x.beginPath(); x.moveTo(0,720); x.lineTo(380,430); x.lineTo(580,430); x.lineTo(960,720); x.fill();
+  x.fillStyle='#fff'; for(let i=0;i<6;i++){ x.fillRect(455,450+i*45,50,22+i*4); }
+  x.fillStyle='#e9e2d6'; x.fillRect(40,170,330,300); x.fillStyle='#d4ccbe'; x.fillRect(600,140,330,320);
+  x.fillStyle='#1c6fd1'; x.fillRect(40,170,330,70); x.fillStyle='#fff'; x.font='bold 44px sans-serif'; x.textAlign='center'; x.fillText('コンビニ',205,220);
+  x.fillStyle='#8fd0ff'; x.fillRect(70,270,270,170);
+  x.fillStyle='#d9480f'; x.beginPath(); x.moveTo(420,330); x.lineTo(320,380); x.lineTo(420,430); x.closePath(); x.fill(); x.fillRect(420,360,140,40);
+  x.fillStyle='#7a2a05'; x.font='bold 40px sans-serif'; x.fillText('ここを左',510,320);
+  return makePhoto(c);
+}
+async function loadSample(){
+  busy(true,'サンプルを作っています…');
+  try{
+    const ph=await signPhoto(); await photoPut(ph); thumbCache.set(ph.id,ph.thumb);
+    const B={lat:35.66, lng:139.70};
+    const n0=new Date(); const base=Math.min(n0.getHours()*60+n0.getMinutes()+15, 22*60); const T=m=>fromMin(base+m);
+    const at=(dy,dx)=>({lat:Math.round((B.lat+dy)*1e6)/1e6, lng:Math.round((B.lng+dx)*1e6)/1e6});
+    const t=cleanTrip({id:uid(), title:'（サンプル）友だちの個展へ', date:today(), dest:'ギャラリーそら', memo:'着いたら受付で「みどりさんの友人です」と言う。帰りは17時ごろ。', upd:Date.now(), crt:Date.now(), steps:[
+      {kind:'ride', time:T(0), f:{place:'あおば駅', line:'ひかり線（みなと行き）', plat:'2番線', car:'4号車（乗換の階段の近く）', off:'中央駅'}},
+      {kind:'xfer', time:T(16), f:{place:'中央駅', gate:'南口の乗換改札 → 地下通路をまっすぐ', line:'そよかぜ線（うみべ行き）', plat:'5番線', car:'前から2両目'}},
+      {kind:'exit', time:T(28), f:{place:'さくら台駅', exit:'B2出口（エスカレーターあり）', dir:'出て右。パン屋が見える方へ'}, ...at(0,0), al:'e'},
+      {kind:'mark', f:{sign:'青い看板のコンビニ', turn:'左へ曲がる'}, note:'ストリートビューで確認。手前にバス停あり', ...at(0.0009,0.0011), photos:[ph.id], phn:1, pho:state.settings.device},
+      {kind:'mark', f:{sign:'小さな公園', turn:'公園に沿ってまっすぐ進む'}, ...at(0.0016,0.0023)},
+      {kind:'goal', f:{place:'ギャラリーそら', entr:'1階はカフェ。右側の細い階段から', floor:'2階の受付'}, ...at(0.00205,0.003)},
+    ]});
+    state.trips.push(t); save();
+    go('trip',t.id); toast('サンプルを入れました（駅・お店は架空です）');
+  } finally { busy(false); }
+}
+
+/* ===== 起動 ===== */
+window.addEventListener('storage',e=>{ if(e.key===STORE_KEY && view.page!=='guide' && !document.querySelector('dialog[open]')){ state=load(); render(); } });
+function checkHash(){
+  const m=location.hash.match(/^#share=([A-Za-z0-9_-]+)$/);
+  if(!m) return;
+  history.replaceState(null,'',location.pathname+location.search);
+  receiveShare(m[1]);
+}
+async function cleanupPhotos(){
+  try{ const used=new Set(state.trips.flatMap(t=>t.steps.flatMap(s=>s.photos))); for(const id of await photoKeys()) if(!used.has(id) && !freshPhotos.has(id)) await photoDel(id); }catch(e){}
+}
+window.addEventListener('hashchange',checkHash);
+render();
+checkHash();
+setTimeout(cleanupPhotos,3000);
+})();
+</script>
+</body>
+</html>
